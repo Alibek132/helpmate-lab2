@@ -1,85 +1,144 @@
-# HelpMate - Lab 2
+# HelpMate - Labs 2, 4 and 5
 
-HelpMate - статический многостраничный прототип платформы, где студенты могут публиковать анкеты и искать работу, а работодатели могут смотреть анкеты и размещать вакансии.
+HelpMate is a student employment platform. Students can create profiles, search for jobs, apply and write messages. Employers can publish vacancies, review candidates and update application statuses.
 
-## Что выполнено
+Live frontend: <https://helpmate-lab2.vercel.app>
 
-- Использованы только HTML и CSS, JavaScript отсутствует.
-- Главный референс стиля: [Neumorphism](https://dummy.my/neumorphism) с сайта Dummy.my.
-- Выбранная комбинация из Themes: **Neumorphism + Education & Learning**.
-- Тема: светлый холодно-серый фон, синий акцент, мягкие внешние и внутренние тени. Для темной системной темы предусмотрена отдельная палитра.
-- Все страницы используют единый файл `style.css`.
-- Главные фотографии созданы специально для проекта и хранятся локально рядом с HTML-файлами.
-- Реализованы адаптивные версии для компьютера, планшета и телефона.
-- Добавлены темная системная тема, видимые состояния фокуса и поддержка `prefers-reduced-motion`.
-- Все страницы связаны обычными HTML-ссылками.
+## Technology stack
 
-## Страницы и endpoints
+### Lab 4 Front-end
 
-| Endpoint для презентации | HTML-файл | Назначение |
+- React 19 for reusable UI components.
+- Vite for development and production builds.
+- React Router for 13 client-side routes.
+- Native CSS with the Neumorphism reference from Dummy.my.
+- Responsive layouts, dark system theme, loading, empty and error states.
+- Controlled React forms, filtering, authentication state and interactive actions.
+
+### Lab 5 Back-end
+
+- Node.js and Express for the REST API.
+- SQLite for persistent relational storage.
+- JSON Web Token for protected API routes.
+- bcryptjs for password hashing.
+- CRUD operations for jobs, student profiles and applications.
+- Automated API tests with the built-in Node.js test runner.
+
+## Quick start
+
+Node.js 22 or newer is required because the project uses the built-in `node:sqlite` module.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open <http://localhost:5173>. The API runs at <http://localhost:3001/api>.
+
+Other useful commands:
+
+```bash
+pnpm test
+pnpm build
+pnpm start
+```
+
+## Demo accounts
+
+| Role | Email | Password |
 |---|---|---|
-| `/home` | `index.html` | Главная страница и описание проекта |
-| `/jobs` | `jobs.html` | Каталог вакансий для студентов |
-| `/jobs/:id` | `job-details.html` | Полная информация о вакансии |
-| `/students` | `students.html` | Каталог анкет студентов |
-| `/students/:id` | `student-profile.html` | Профиль конкретного студента |
-| `/post-job` | `post-job.html` | Форма публикации вакансии |
-| `/post-resume` | `post-resume.html` | Форма создания анкеты студента |
-| `/login` | `login.html` | Вход в аккаунт |
-| `/register` | `register.html` | Регистрация студента или работодателя |
-| `/profile` | `profile.html` | Личный профиль и статистика |
-| `/applications` | `applications.html` | Список откликов и их статусы |
-| `/messages` | `messages.html` | Переписка студента и работодателя |
-| `/about` | `about.html` | Информация о проекте и безопасность |
+| Student | `student@helpmate.kz` | `student123` |
+| Employer | `employer@helpmate.kz` | `employer123` |
 
-Всего: **13 страниц**.
+## Front-end routes
 
-## Выбранные layouts
+| Route | Purpose |
+|---|---|
+| `/` | Home page, dynamic statistics and project explanation |
+| `/jobs` | Search and filter vacancies |
+| `/jobs/:id` | Vacancy details and application form |
+| `/students` | Search student profiles |
+| `/students/:id` | Student profile details |
+| `/post-job` | Create a vacancy |
+| `/post-resume` | Create or update a student profile |
+| `/login` | Login form |
+| `/register` | Registration form |
+| `/profile` | User dashboard |
+| `/applications` | Applications and status management |
+| `/messages` | Student and employer chat |
+| `/about` | Project architecture and lab explanation |
 
-- Главная: [Sticky Header + Hero](https://dummy.my/layouts/hero-sticky-header/) и [Asymmetric Split](https://dummy.my/layouts/split-asymmetric/).
-- Каталоги: [Card Grid](https://dummy.my/layouts/grid-card/) с фильтрами и боковой панелью.
-- Детальная страница: [Asymmetric Split](https://dummy.my/layouts/split-asymmetric/) с основным контентом и блоком действия.
-- Формы: [Settings / Profile Page](https://dummy.my/layouts/form-settings/) с двухколоночными полями.
-- Авторизация: [Login / Auth](https://dummy.my/layouts/form-auth/) с центрированной карточкой.
-- Профиль: [App Shell](https://dummy.my/layouts/dashboard-app-shell/) со статистикой и основным контентом.
-- Сообщения: [Master-Detail](https://dummy.my/layouts/dashboard-master-detail/) со списком диалогов и открытым чатом.
-- Базовая структура: [Header-Content-Footer Stack](https://dummy.my/layouts/classic-stacked/).
+## API endpoints
 
-## Как объяснить CSS на защите
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Check server and database connection |
+| GET | `/api/stats` | Get platform statistics |
+| POST | `/api/auth/register` | Create a user and hash the password |
+| POST | `/api/auth/login` | Verify credentials and return JWT |
+| GET | `/api/auth/me` | Get the current user |
+| GET, POST | `/api/jobs` | Read or create vacancies |
+| GET, PUT, DELETE | `/api/jobs/:id` | Read, update or delete one vacancy |
+| GET, POST | `/api/students` | Read or create student profiles |
+| GET, PUT, DELETE | `/api/students/:id` | Read, update or delete one profile |
+| GET, POST | `/api/applications` | Read or create applications |
+| PUT, DELETE | `/api/applications/:id` | Change status or delete an application |
+| GET, POST | `/api/messages` | Read or send messages |
+| DELETE | `/api/messages/:id` | Delete a sent message |
 
-1. `:root` хранит общие переменные цветов, теней, радиусов и ширины контейнера. Переменные названы по-русски: `--фон`, `--текст`, `--акцент`, `--темная-тень`, `--светлая-тень`.
-2. `.container` ограничивает ширину контента и центрирует его.
-3. `display: grid` используется для колонок, карточек и форм.
-4. `display: flex` используется в навигации, кнопках и строках тегов.
-5. Neumorphism создается двумя тенями: темной снизу справа и светлой сверху слева.
-6. `box-shadow: inset` создает эффект вдавленного элемента для полей и фильтров.
-7. `@media` меняет количество колонок и меню на небольших экранах.
-8. `:hover`, `:active`, `:focus-visible` показывают реакцию элементов на действия пользователя.
-9. Семантические теги `header`, `nav`, `main`, `section`, `article`, `aside`, `footer` описывают структуру страницы.
+## Database structure
 
-## Простая структура кода
+SQLite creates `database/helpmate.db` when the API starts.
 
-Каждый HTML-файл построен одинаково:
+- `users`: account role, name, email, hashed password and city.
+- `jobs`: employer, vacancy details, format, salary and requirements.
+- `student_profiles`: education, skills, availability and expected salary.
+- `applications`: relation between a job and a student plus its status.
+- `messages`: sender, receiver, text and creation time.
 
-1. `head` содержит название страницы, кодировку, настройку мобильного экрана и подключение `style.css`.
-2. `header` содержит логотип и навигацию.
-3. `main` содержит уникальный контент конкретной страницы.
-4. `section` объединяет крупный смысловой блок.
-5. `article` обозначает самостоятельную карточку вакансии, студента или отклика.
-6. `aside` содержит дополнительную информацию или действие сбоку.
-7. `form` собирает данные из полей `input`, `select` и `textarea`.
-8. `footer` завершает страницу и содержит дополнительные ссылки.
+Foreign keys protect relations. `ON DELETE CASCADE` removes dependent data when its parent record is deleted. The email and the pair `job_id + student_id` are unique.
 
-Имена CSS-классов оставлены на английском, потому что это распространенный стандарт в веб-разработке. Например, `.button-primary` — главная кнопка, `.job-card` — карточка вакансии, `.profile-header` — верхняя часть профиля. Русские комментарии перед разделами объясняют назначение кода.
+## Project structure
 
-## Важно про формы и авторизацию
+```text
+src/
+  components/       shared React components
+  context/          authentication state
+  pages/            route components
+  api.js            communication with Express
+server/
+  middleware/       JWT authorization checks
+  routes/           API routes grouped by resource
+  app.js            Express configuration
+  db.js             SQLite tables and demo data
+tests/
+  api.test.js        API and CRUD tests
+public/              static images
+style.css            shared design and responsive rules
+```
 
-Это статический прототип без JavaScript, серверной части и базы данных. Формы показывают интерфейс и после отправки переходят на другую HTML-страницу через атрибут `action`. Логины и пароли нигде не сохраняются. Для настоящего проекта потребуется backend и безопасная база данных.
+## How the request works
 
-## Короткий ответ для защиты
+1. A user fills a controlled React form.
+2. `src/api.js` sends JSON to an API endpoint.
+3. Express validates the request and JWT.
+4. A route runs an SQL statement through `node:sqlite`.
+5. SQLite saves or reads the data.
+6. Express returns JSON and React updates the visible state.
 
-> Сайт сделан на чистых HTML и CSS. HTML отвечает за структуру и содержание 13 страниц, а один общий файл style.css — за цвета, сетки, кнопки, формы, адаптивность и стиль Neumorphism. Общие значения вынесены в русские CSS-переменные, поэтому дизайн можно изменить в одном месте. JavaScript, сервер и база данных в этой лабораторной работе не используются.
+When the deployed frontend cannot reach the local Express server, `src/api.js` switches to a browser demo mode backed by `localStorage`. This keeps the Vercel demo interactive. The complete Lab 5 workflow uses Express and SQLite when the project is started locally with `pnpm dev`.
 
-## Запуск
+## Lab defence checklist
 
-Откройте `index.html` в браузере или запустите простой локальный сервер в папке проекта.
+1. Show filtering on `/jobs` and `/students`.
+2. Log in as the employer and create a vacancy.
+3. Log in as the student and apply to that vacancy.
+4. Open `/applications` and explain the status field.
+5. Send a message on `/messages`.
+6. Open `/api/health` to show the running backend.
+7. Run `pnpm test` to demonstrate API and CRUD tests.
+8. Explain the React, API and database layers using `/about`.
+
+## Design reference from Lab 2
+
+The main reference is [Neumorphism](https://dummy.my/neumorphism) with an Education and Learning theme. The effect uses a light shadow at the top-left and a dark shadow at the bottom-right. `box-shadow: inset` creates pressed fields and active controls. The same responsive CSS and route structure were preserved during the React migration.

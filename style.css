@@ -1295,3 +1295,193 @@ button,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Дополнительные стили React-приложения для Lab 4 и Lab 5 */
+.main-nav a.active {
+  color: var(--темный-акцент);
+}
+
+.field > span {
+  color: var(--текст);
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+  transform: none;
+}
+
+.connection-status {
+  width: fit-content;
+  margin: 22px 0 0;
+  padding: 8px 12px;
+  color: var(--приглушенный-текст);
+  border: 1px solid rgba(104, 117, 141, 0.24);
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.connection-status.api {
+  color: var(--успех);
+}
+
+.toolbar-compact {
+  grid-template-columns: 2fr 1fr auto;
+}
+
+.job-card-action,
+.application-actions {
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+}
+
+.loading-state {
+  min-height: 150px;
+  padding: 30px;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  border-radius: var(--скругление);
+  box-shadow: inset 5px 5px 12px var(--темная-тень), inset -5px -5px 12px var(--светлая-тень);
+}
+
+.loading-line {
+  width: 100%;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--светлый-акцент), var(--поверхность), var(--светлый-акцент));
+  background-size: 200% 100%;
+  animation: loading-slide 1.4s ease-in-out infinite;
+}
+
+.loading-line.short {
+  width: 62%;
+}
+
+@keyframes loading-slide {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.form-error,
+.form-message {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  color: var(--опасность);
+  background: rgba(182, 59, 74, 0.1);
+  border-radius: var(--маленькое-скругление);
+}
+
+.form-message {
+  color: var(--успех);
+  background: rgba(35, 122, 87, 0.1);
+}
+
+.demo-credentials {
+  margin-top: 20px;
+  padding: 16px;
+  color: var(--приглушенный-текст);
+  border-radius: var(--маленькое-скругление);
+  box-shadow: inset 3px 3px 8px var(--темная-тень), inset -3px -3px 8px var(--светлая-тень);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-monogram {
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--акцент);
+  border: 8px solid var(--поверхность);
+  border-radius: 34px;
+  box-shadow: 8px 8px 18px var(--темная-тень), -8px -8px 18px var(--светлая-тень);
+  font-size: 2.2rem;
+  font-weight: 850;
+}
+
+.application-card p {
+  margin: 8px 0;
+  color: var(--приглушенный-текст);
+}
+
+.chat-panel-wide {
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.chat-compose .field {
+  flex: 1;
+}
+
+.architecture-section {
+  padding-bottom: 0;
+}
+
+.architecture-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+}
+
+.architecture-node {
+  min-height: 150px;
+  padding: 24px;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  border-radius: var(--скругление);
+  box-shadow: 8px 8px 18px var(--темная-тень), -8px -8px 18px var(--светлая-тень);
+}
+
+.architecture-node strong {
+  color: var(--акцент);
+  font-size: 1.25rem;
+}
+
+.architecture-node span {
+  color: var(--приглушенный-текст);
+}
+
+.architecture-arrow {
+  color: var(--акцент);
+  font-size: 1.8rem;
+}
+
+@media (max-width: 760px) {
+  .toolbar-compact {
+    grid-template-columns: 1fr;
+  }
+
+  .job-card-action,
+  .application-actions {
+    justify-items: stretch;
+  }
+
+  .profile-monogram {
+    width: 100px;
+    height: 100px;
+    margin-inline: auto;
+  }
+
+  .architecture-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .architecture-arrow {
+    transform: rotate(90deg);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-line {
+    animation: none;
+  }
+}

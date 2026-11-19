@@ -1,0 +1,45 @@
+import express from "express";
+import cors from "cors";
+import { authRoutes } from "./routes/auth.js";
+import { jobRoutes } from "./routes/jobs.js";
+import { studentRoutes } from "./routes/students.js";
+import { applicationRoutes } from "./routes/applications.js";
+import { messageRoutes } from "./routes/messages.js";
+
+// createApp получает базу данных снаружи. Это упрощает тестирование API.
+export function createApp(db) {
+  const app = express();
+
+  app.use(cors({ origin: true }));
+  app.use(express.json({ limit: "1mb" }));
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok", database: "sqlite", timestamp: new Date().toISOString() });
+  });
+
+  app.get("/api/stats", (_req, res) => {
+    const jobs = db.prepare("SELECT COUNT(*) AS count FROM jobs").get().count;
+    const students = db.prepare("SELECT COUNT(*) AS count FROM student_profiles").get().count;
+    const cities = db
+      .prepare("SELECT COUNT(DISTINCT city) AS count FROM users")
+      .get().count;
+    res.json({ jobs, students, cities });
+  });
+
+  app.use("/api/auth", authRoutes(db));
+  app.use("/api/jobs", jobRoutes(db));
+  app.use("/api/students", studentRoutes(db));
+  app.use("/api/applications", applicationRoutes(db));
+  app.use("/api/messages", messageRoutes(db));
+
+  app.use((req, res) => {
+    res.status(404).json({ error: `Маршрут ${req.method} ${req.path} не найден.` });
+  });
+
+  app.use((error, _req, res, _next) => {
+    console.error(error);
+    res.status(500).json({ error: "Внутренняя ошибка сервера." });
+  });
+
+  return app;
+}

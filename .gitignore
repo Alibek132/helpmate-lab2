@@ -1,2 +1,10 @@
 .DS_Store
 .vercel/
+node_modules/
+dist/
+database/*.db
+database/*.db-shm
+database/*.db-wal
+.env
+.idea/
+legacy-static/
