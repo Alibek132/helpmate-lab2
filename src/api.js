@@ -48,7 +48,8 @@ async function request(path, { method = "GET", body, token } = {}) {
       const data = await response.json().catch(() => ({}));
       throw new ApiError(data.error || "Ошибка запроса.", response.status);
     }
-    return response.status === 204 ? null : response.json();
+    // await нужен здесь, чтобы ошибка разбора HTML попала в catch и включила demo mode.
+    return response.status === 204 ? null : await response.json();
   } catch (error) {
     if (error instanceof ApiError) throw error;
     return demoRequest(path, method, body, token);
