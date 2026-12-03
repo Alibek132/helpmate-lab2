@@ -4,13 +4,9 @@ import { api } from "../api.js";
 
 export default function HomePage() {
   const [stats, setStats] = useState({ jobs: 0, students: 0, cities: 0 });
-  const [mode, setMode] = useState("loading");
 
   useEffect(() => {
-    Promise.all([api.stats(), api.health()]).then(([nextStats, health]) => {
-      setStats(nextStats);
-      setMode(health.status === "ok" ? "api" : "demo");
-    });
+    api.stats().then(setStats);
   }, []);
 
   return (
@@ -24,11 +20,6 @@ export default function HomePage() {
             <Link className="button button-primary" to="/jobs">Найти работу</Link>
             <Link className="button button-secondary" to="/students">Найти сотрудника</Link>
           </div>
-          <p className={`connection-status ${mode}`} aria-live="polite">
-            {mode === "api" && "Backend и SQLite подключены"}
-            {mode === "demo" && "Онлайн-демо сохраняет изменения в браузере"}
-            {mode === "loading" && "Проверяем подключение"}
-          </p>
         </div>
         <div className="hero-visual" aria-label="Студенты обсуждают рабочий проект">
           <img className="hero-photo" src="/leadmap-students.jpg" alt="Студенты работают вместе за ноутбуком" />

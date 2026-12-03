@@ -23,8 +23,6 @@ export function ProfilePage() {
       <section className="dashboard-grid">
         <div className="dashboard-stat"><span>Роль</span><strong>{user.role === "student" ? "Студент" : "Компания"}</strong></div>
         <div className="dashboard-stat"><span>Город</span><strong>{user.city}</strong></div>
-        <div className="dashboard-stat"><span>API</span><strong>JWT</strong></div>
-        <div className="dashboard-stat"><span>База</span><strong>SQLite</strong></div>
       </section>
       <div className="role-grid">
         <section className="soft-card"><h2>Отклики</h2><p>Просматривайте заявки и меняйте их статусы.</p><Link className="button button-secondary" to="/applications">Открыть отклики</Link></section>
