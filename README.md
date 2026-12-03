@@ -4,7 +4,7 @@ HelpMate is a student employment platform. Students can create profiles, search 
 
 Live frontend: <https://helpmate-lab2.vercel.app>
 
-The published Vercel site is a static demo. New accounts and changes are stored only in the visitor's browser, so they are not shared between devices or other visitors. The Express and SQLite backend runs locally with `pnpm dev`. To connect a separately hosted backend to the published frontend, set `VITE_API_URL` to its public API URL when building the frontend.
+The project supports a Vercel API backed by Turso. Until `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `JWT_SECRET` are configured in Vercel, the published site uses a browser-only demo. After connecting the database and redeploying, new accounts and vacancies are shared across devices. Existing browser-demo accounts and data are not migrated automatically. The local Express backend continues to use SQLite with `pnpm dev`.
 
 ## Lab 7: customer feedback
 

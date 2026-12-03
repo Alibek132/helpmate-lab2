@@ -5,8 +5,8 @@ export function applicationRoutes(db) {
   const router = Router();
   router.use(requireAuth);
 
-  router.get("/", (req, res) => {
-    const applications = req.user.role === "student"
+  router.get("/", async (req, res) => {
+    const applications = await (req.user.role === "student"
       ? db.prepare(`
           SELECT applications.*, jobs.title, jobs.company, jobs.city, jobs.salary
           FROM applications JOIN jobs ON jobs.id = applications.job_id
@@ -22,25 +22,25 @@ export function applicationRoutes(db) {
           LEFT JOIN student_profiles ON student_profiles.user_id = users.id
           WHERE jobs.employer_id = ?
           ORDER BY applications.created_at DESC
-        `).all(req.user.id);
+        `).all(req.user.id));
     return res.json({ applications });
   });
 
-  router.post("/", (req, res) => {
+  router.post("/", async (req, res) => {
     if (req.user.role !== "student") {
       return res.status(403).json({ error: "Отклик может отправить только студент." });
     }
-    const job = db.prepare("SELECT id FROM jobs WHERE id = ?").get(req.body.job_id);
+    const job = await db.prepare("SELECT id FROM jobs WHERE id = ?").get(req.body.job_id);
     if (!job) return res.status(404).json({ error: "Вакансия не найдена." });
 
     try {
-      const result = db
+      const result = await db
         .prepare(`
           INSERT INTO applications (job_id, student_id, cover_letter)
           VALUES (?, ?, ?)
         `)
         .run(req.body.job_id, req.user.id, req.body.cover_letter || "Хочу откликнуться на вакансию.");
-      const application = db
+      const application = await db
         .prepare("SELECT * FROM applications WHERE id = ?")
         .get(result.lastInsertRowid);
       return res.status(201).json({ application });
@@ -52,11 +52,11 @@ export function applicationRoutes(db) {
     }
   });
 
-  router.put("/:id", (req, res) => {
+  router.put("/:id", async (req, res) => {
     if (req.user.role !== "employer") {
       return res.status(403).json({ error: "Статус меняет работодатель." });
     }
-    const application = db.prepare(`
+    const application = await db.prepare(`
       SELECT applications.*, jobs.employer_id
       FROM applications JOIN jobs ON jobs.id = applications.job_id
       WHERE applications.id = ?
@@ -70,22 +70,22 @@ export function applicationRoutes(db) {
     if (!allowed.includes(req.body.status)) {
       return res.status(400).json({ error: "Неизвестный статус отклика." });
     }
-    db.prepare("UPDATE applications SET status = ? WHERE id = ?").run(
+    await db.prepare("UPDATE applications SET status = ? WHERE id = ?").run(
       req.body.status,
       req.params.id,
     );
     return res.json({
-      application: db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id),
+      application: await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id),
     });
   });
 
-  router.delete("/:id", (req, res) => {
-    const application = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  router.delete("/:id", async (req, res) => {
+    const application = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
     if (!application) return res.status(404).json({ error: "Отклик не найден." });
     if (req.user.role !== "student" || application.student_id !== req.user.id) {
       return res.status(403).json({ error: "Можно удалить только свой отклик." });
     }
-    db.prepare("DELETE FROM applications WHERE id = ?").run(req.params.id);
+    await db.prepare("DELETE FROM applications WHERE id = ?").run(req.params.id);
     return res.status(204).end();
   });
 

@@ -1,0 +1,65 @@
+// Схема таблиц одинаковая для локальной и общей базы.
+export const schemaSql = `
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      role TEXT NOT NULL CHECK (role IN ('student', 'employer')),
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      city TEXT NOT NULL DEFAULT 'Алматы',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      employer_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      company TEXT NOT NULL,
+      city TEXT NOT NULL,
+      work_format TEXT NOT NULL,
+      employment_type TEXT NOT NULL,
+      salary INTEGER NOT NULL CHECK (salary >= 0),
+      description TEXT NOT NULL,
+      requirements TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS student_profiles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL UNIQUE,
+      specialty TEXT NOT NULL,
+      university TEXT NOT NULL,
+      course INTEGER NOT NULL CHECK (course BETWEEN 1 AND 6),
+      skills TEXT NOT NULL,
+      availability TEXT NOT NULL,
+      work_format TEXT NOT NULL,
+      expected_salary INTEGER NOT NULL CHECK (expected_salary >= 0),
+      bio TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS applications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      job_id INTEGER NOT NULL,
+      student_id INTEGER NOT NULL,
+      cover_letter TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new'
+        CHECK (status IN ('new', 'reviewed', 'interview', 'accepted', 'rejected')),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (job_id, student_id),
+      FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+      FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      sender_id INTEGER NOT NULL,
+      receiver_id INTEGER NOT NULL,
+      text TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `;

@@ -1,12 +1,12 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { createToken, requireAuth } from "../middleware/auth.js";
-import { publicUser } from "../db.js";
+import { publicUser } from "../model.js";
 
 export function authRoutes(db) {
   const router = Router();
 
-  router.post("/register", (req, res) => {
+  router.post("/register", async (req, res) => {
     const { role, name, email, password, city = "Алматы" } = req.body;
 
     if (!["student", "employer"].includes(role) || !name || !email || !password) {
@@ -18,24 +18,24 @@ export function authRoutes(db) {
     }
 
     try {
-      const result = db
+      const result = await db
         .prepare(
           "INSERT INTO users (role, name, email, password_hash, city) VALUES (?, ?, ?, ?, ?)",
         )
         .run(role, name.trim(), email.trim().toLowerCase(), bcrypt.hashSync(password, 10), city);
-      const user = db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
+      const user = await db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
       return res.status(201).json({ token: createToken(user), user: publicUser(user) });
     } catch (error) {
-      if (String(error).includes("UNIQUE")) {
+      if (String(error).includes("UNIQUE") || String(error).includes("SQLITE_CONSTRAINT_UNIQUE")) {
         return res.status(409).json({ error: "Пользователь с таким email уже существует." });
       }
       throw error;
     }
   });
 
-  router.post("/login", (req, res) => {
+  router.post("/login", async (req, res) => {
     const email = req.body.email?.trim().toLowerCase();
-    const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+    const user = await db.prepare("SELECT * FROM users WHERE email = ?").get(email);
 
     if (!user || !bcrypt.compareSync(req.body.password || "", user.password_hash)) {
       return res.status(401).json({ error: "Неверный email или пароль." });
@@ -44,8 +44,8 @@ export function authRoutes(db) {
     return res.json({ token: createToken(user), user: publicUser(user) });
   });
 
-  router.get("/me", requireAuth, (req, res) => {
-    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  router.get("/me", requireAuth, async (req, res) => {
+    const user = await db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
     if (!user) return res.status(404).json({ error: "Пользователь не найден." });
     return res.json({ user: publicUser(user) });
   });

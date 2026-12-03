@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { parseProfile } from "../db.js";
+import { parseProfile } from "../model.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 const profileFields = [
@@ -27,8 +27,8 @@ function serializeProfile(body) {
   };
 }
 
-function selectProfile(db, id) {
-  return db
+async function selectProfile(db, id) {
+  return await db
     .prepare(`
       SELECT student_profiles.*, users.name, users.email, users.city
       FROM student_profiles JOIN users ON users.id = student_profiles.user_id
@@ -40,10 +40,10 @@ function selectProfile(db, id) {
 export function studentRoutes(db) {
   const router = Router();
 
-  router.get("/", (req, res) => {
+  router.get("/", async (req, res) => {
     const search = `%${req.query.search || ""}%`;
     const city = req.query.city || "";
-    const profiles = db
+    const profiles = (await db
       .prepare(`
         SELECT student_profiles.*, users.name, users.email, users.city
         FROM student_profiles JOIN users ON users.id = student_profiles.user_id
@@ -51,13 +51,13 @@ export function studentRoutes(db) {
           AND (? = '' OR users.city = ?)
         ORDER BY student_profiles.updated_at DESC, student_profiles.id DESC
       `)
-      .all(search, search, search, city, city)
+      .all(search, search, search, city, city))
       .map(parseProfile);
     return res.json({ students: profiles });
   });
 
-  router.get("/me/profile", requireAuth, requireRole("student"), (req, res) => {
-    const profile = db
+  router.get("/me/profile", requireAuth, requireRole("student"), async (req, res) => {
+    const profile = await db
       .prepare(`
         SELECT student_profiles.*, users.name, users.email, users.city
         FROM student_profiles JOIN users ON users.id = student_profiles.user_id
@@ -67,58 +67,58 @@ export function studentRoutes(db) {
     return res.json({ student: parseProfile(profile) });
   });
 
-  router.get("/:id", (req, res) => {
-    const profile = selectProfile(db, req.params.id);
+  router.get("/:id", async (req, res) => {
+    const profile = await selectProfile(db, req.params.id);
     if (!profile) return res.status(404).json({ error: "Анкета студента не найдена." });
     return res.json({ student: parseProfile(profile) });
   });
 
-  router.post("/", requireAuth, requireRole("student"), (req, res) => {
+  router.post("/", requireAuth, requireRole("student"), async (req, res) => {
     const data = serializeProfile(req.body);
     const missing = profileFields.filter((field) => !data[field] && data[field] !== 0);
     if (missing.length) {
       return res.status(400).json({ error: `Заполните поля: ${missing.join(", ")}` });
     }
 
-    const existing = db
+    const existing = await db
       .prepare("SELECT id FROM student_profiles WHERE user_id = ?")
       .get(req.user.id);
     if (existing) {
       return res.status(409).json({ error: "Анкета уже существует. Используйте редактирование." });
     }
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO student_profiles
         (user_id, specialty, university, course, skills, availability, work_format, expected_salary, bio)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(req.user.id, ...profileFields.map((field) => data[field]));
-    return res.status(201).json({ student: parseProfile(selectProfile(db, result.lastInsertRowid)) });
+    return res.status(201).json({ student: parseProfile(await selectProfile(db, result.lastInsertRowid)) });
   });
 
-  router.put("/:id", requireAuth, requireRole("student"), (req, res) => {
-    const current = db.prepare("SELECT * FROM student_profiles WHERE id = ?").get(req.params.id);
+  router.put("/:id", requireAuth, requireRole("student"), async (req, res) => {
+    const current = await db.prepare("SELECT * FROM student_profiles WHERE id = ?").get(req.params.id);
     if (!current) return res.status(404).json({ error: "Анкета не найдена." });
     if (current.user_id !== req.user.id) {
       return res.status(403).json({ error: "Можно редактировать только свою анкету." });
     }
 
     const data = serializeProfile({ ...current, ...req.body });
-    db.prepare(`
+    await db.prepare(`
       UPDATE student_profiles SET
         specialty = ?, university = ?, course = ?, skills = ?, availability = ?,
         work_format = ?, expected_salary = ?, bio = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(...profileFields.map((field) => data[field]), req.params.id);
-    return res.json({ student: parseProfile(selectProfile(db, req.params.id)) });
+    return res.json({ student: parseProfile(await selectProfile(db, req.params.id)) });
   });
 
-  router.delete("/:id", requireAuth, requireRole("student"), (req, res) => {
-    const profile = db.prepare("SELECT * FROM student_profiles WHERE id = ?").get(req.params.id);
+  router.delete("/:id", requireAuth, requireRole("student"), async (req, res) => {
+    const profile = await db.prepare("SELECT * FROM student_profiles WHERE id = ?").get(req.params.id);
     if (!profile) return res.status(404).json({ error: "Анкета не найдена." });
     if (profile.user_id !== req.user.id) {
       return res.status(403).json({ error: "Можно удалить только свою анкету." });
     }
-    db.prepare("DELETE FROM student_profiles WHERE id = ?").run(req.params.id);
+    await db.prepare("DELETE FROM student_profiles WHERE id = ?").run(req.params.id);
     return res.status(204).end();
   });
 

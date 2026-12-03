@@ -7,7 +7,7 @@ import {
 } from "./demoData.js";
 import bcrypt from "bcryptjs";
 
-const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "/api" : null);
+const API_BASE = import.meta.env.VITE_API_URL || "/api";
 const storageKey = "helpmate-demo-database";
 
 class ApiError extends Error {
@@ -50,7 +50,6 @@ function publicDemoUser(user) {
 }
 
 async function request(path, { method = "GET", body, token } = {}) {
-  if (!API_BASE) return demoRequest(path, method, body, token);
   try {
     const response = await fetch(`${API_BASE}${path}`, {
       method,
@@ -63,6 +62,9 @@ async function request(path, { method = "GET", body, token } = {}) {
 
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
+      if (response.status === 503 && data.code === "DATABASE_NOT_CONFIGURED") {
+        return demoRequest(path, method, body, token);
+      }
       throw new ApiError(data.error || "Ошибка запроса.", response.status);
     }
     // await нужен здесь, чтобы ошибка разбора HTML попала в catch и включила demo mode.

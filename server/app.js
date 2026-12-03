@@ -14,15 +14,15 @@ export function createApp(db) {
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", database: "sqlite", timestamp: new Date().toISOString() });
+    res.json({ status: "ok", database: process.env.TURSO_DATABASE_URL ? "turso" : "sqlite", timestamp: new Date().toISOString() });
   });
 
-  app.get("/api/stats", (_req, res) => {
-    const jobs = db.prepare("SELECT COUNT(*) AS count FROM jobs").get().count;
-    const students = db.prepare("SELECT COUNT(*) AS count FROM student_profiles").get().count;
-    const cities = db
+  app.get("/api/stats", async (_req, res) => {
+    const jobs = (await db.prepare("SELECT COUNT(*) AS count FROM jobs").get()).count;
+    const students = (await db.prepare("SELECT COUNT(*) AS count FROM student_profiles").get()).count;
+    const cities = (await db
       .prepare("SELECT COUNT(DISTINCT city) AS count FROM users")
-      .get().count;
+      .get()).count;
     res.json({ jobs, students, cities });
   });
 

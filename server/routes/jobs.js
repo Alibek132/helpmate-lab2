@@ -20,11 +20,11 @@ function validateJob(body) {
 export function jobRoutes(db) {
   const router = Router();
 
-  router.get("/", (req, res) => {
+  router.get("/", async (req, res) => {
     const search = `%${req.query.search || ""}%`;
     const city = req.query.city || "";
     const format = req.query.format || "";
-    const jobs = db
+    const jobs = await db
       .prepare(`
         SELECT jobs.*, users.name AS employer_name
         FROM jobs
@@ -38,8 +38,8 @@ export function jobRoutes(db) {
     return res.json({ jobs });
   });
 
-  router.get("/:id", (req, res) => {
-    const job = db
+  router.get("/:id", async (req, res) => {
+    const job = await db
       .prepare(`
         SELECT jobs.*, users.name AS employer_name, users.email AS employer_email
         FROM jobs JOIN users ON users.id = jobs.employer_id
@@ -50,24 +50,24 @@ export function jobRoutes(db) {
     return res.json({ job });
   });
 
-  router.post("/", requireAuth, requireRole("employer"), (req, res) => {
+  router.post("/", requireAuth, requireRole("employer"), async (req, res) => {
     const error = validateJob(req.body);
     if (error) return res.status(400).json({ error });
 
     const values = jobFields.map((field) => req.body[field]);
-    const result = db
+    const result = await db
       .prepare(`
         INSERT INTO jobs
           (employer_id, title, company, city, work_format, employment_type, salary, description, requirements)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .run(req.user.id, ...values);
-    const job = db.prepare("SELECT * FROM jobs WHERE id = ?").get(result.lastInsertRowid);
+    const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(result.lastInsertRowid);
     return res.status(201).json({ job });
   });
 
-  router.put("/:id", requireAuth, requireRole("employer"), (req, res) => {
-    const current = db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
+  router.put("/:id", requireAuth, requireRole("employer"), async (req, res) => {
+    const current = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
     if (!current) return res.status(404).json({ error: "Вакансия не найдена." });
     if (current.employer_id !== req.user.id) {
       return res.status(403).json({ error: "Можно менять только свои вакансии." });
@@ -79,22 +79,22 @@ export function jobRoutes(db) {
     const error = validateJob(nextJob);
     if (error) return res.status(400).json({ error });
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE jobs SET
         title = ?, company = ?, city = ?, work_format = ?, employment_type = ?,
         salary = ?, description = ?, requirements = ?
       WHERE id = ?
     `).run(...jobFields.map((field) => nextJob[field]), req.params.id);
-    return res.json({ job: db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id) });
+    return res.json({ job: await db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id) });
   });
 
-  router.delete("/:id", requireAuth, requireRole("employer"), (req, res) => {
-    const job = db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
+  router.delete("/:id", requireAuth, requireRole("employer"), async (req, res) => {
+    const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
     if (!job) return res.status(404).json({ error: "Вакансия не найдена." });
     if (job.employer_id !== req.user.id) {
       return res.status(403).json({ error: "Можно удалить только свою вакансию." });
     }
-    db.prepare("DELETE FROM jobs WHERE id = ?").run(req.params.id);
+    await db.prepare("DELETE FROM jobs WHERE id = ?").run(req.params.id);
     return res.status(204).end();
   });
 

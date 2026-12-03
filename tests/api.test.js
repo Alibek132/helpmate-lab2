@@ -134,3 +134,56 @@ test("student profile and application are stored in database", async () => {
   assert.equal(applications.data.applications.length, 1);
   assert.equal(applications.data.applications[0].job_id, 1);
 });
+
+test("asynchronous database shares registration and published jobs across sessions", async () => {
+  const local = createDatabase(":memory:");
+  const asyncDatabase = {
+    prepare(sql) {
+      const statement = local.prepare(sql);
+      return {
+        get: async (...args) => statement.get(...args),
+        all: async (...args) => statement.all(...args),
+        run: async (...args) => statement.run(...args),
+      };
+    },
+  };
+  const sharedServer = createApp(asyncDatabase).listen(0);
+  await new Promise((resolve) => sharedServer.once("listening", resolve));
+  const url = `http://127.0.0.1:${sharedServer.address().port}/api`;
+  const send = async (path, method = "GET", body, token) => {
+    const response = await fetch(`${url}${path}`, {
+      method,
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: response.status, data: await response.json() };
+  };
+
+  try {
+    const employer = await send("/auth/register", "POST", {
+      role: "employer", name: "Новый работодатель", email: "shared-employer@example.test",
+      password: "secret123", city: "Алматы",
+    });
+    assert.equal(employer.status, 201);
+
+    const published = await send("/jobs", "POST", {
+      title: "Новая общая вакансия", company: "Test Team", city: "Алматы",
+      work_format: "Гибрид", employment_type: "Стажировка", salary: 100000,
+      description: "Работа с командой.", requirements: "Базовые навыки.",
+    }, employer.data.token);
+    assert.equal(published.status, 201);
+
+    const visitor = await send("/jobs?search=Новая общая вакансия");
+    assert.equal(visitor.data.jobs.length, 1);
+    assert.equal(visitor.data.jobs[0].id, published.data.job.id);
+
+    const anotherSession = await send("/auth/login", "POST", {
+      email: "shared-employer@example.test", password: "secret123",
+    });
+    assert.equal(anotherSession.status, 200);
+    assert.equal(anotherSession.data.user.id, employer.data.user.id);
+  } finally {
+    await new Promise((resolve) => sharedServer.close(resolve));
+    local.close();
+  }
+});
