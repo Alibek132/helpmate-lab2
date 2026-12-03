@@ -7,7 +7,7 @@ function AccessNotice({ role }) {
   return (
     <div className="empty-state">
       <h2>Нужен аккаунт с ролью «{role === "student" ? "Студент" : "Работодатель"}»</h2>
-      <p>Войдите или зарегистрируйтесь, чтобы сохранить данные через API.</p>
+      <p>Войдите или зарегистрируйтесь, чтобы сохранить данные.</p>
       <Link className="button button-primary" to="/login">Войти</Link>
     </div>
   );

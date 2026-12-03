@@ -18,6 +18,7 @@ export function AuthProvider({ children }) {
     api.me(token)
       .then(({ user: nextUser }) => {
         if (nextUser) setUser(nextUser);
+        else logout();
       })
       .catch(() => logout())
       .finally(() => setLoading(false));

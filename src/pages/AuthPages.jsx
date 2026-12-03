@@ -28,6 +28,7 @@ export function LoginPage() {
       <section className="auth-card">
         <h1>Вход в HelpMate</h1>
         <p>Войдите, чтобы отправлять отклики и управлять данными.</p>
+        {!import.meta.env.DEV && !import.meta.env.VITE_API_URL && <p className="form-note">На опубликованном сайте аккаунты сохраняются только в вашем браузере.</p>}
         <div className="demo-credentials">
           <strong>Студент:</strong> student@helpmate.kz / student123<br />
           <strong>Работодатель:</strong> employer@helpmate.kz / employer123
@@ -70,6 +71,7 @@ export function RegisterPage() {
       <section className="auth-card">
         <h1>Создание аккаунта</h1>
         <p>Выберите роль. От неё зависят доступные действия.</p>
+        {!import.meta.env.DEV && !import.meta.env.VITE_API_URL && <p className="form-note">Онлайн-демо: аккаунт и данные сохраняются только в этом браузере и не видны другим пользователям.</p>}
         <form className="auth-form" onSubmit={submit}>
           <label className="field"><span>Роль</span><select className="select" value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value })}><option value="student">Студент</option><option value="employer">Работодатель</option></select></label>
           <label className="field"><span>Имя</span><input className="input" required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>

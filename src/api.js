@@ -5,8 +5,9 @@ import {
   demoStudents,
   demoUsers,
 } from "./demoData.js";
+import bcrypt from "bcryptjs";
 
-const API_BASE = import.meta.env.VITE_API_URL || "/api";
+const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "/api" : null);
 const storageKey = "helpmate-demo-database";
 
 class ApiError extends Error {
@@ -18,8 +19,13 @@ class ApiError extends Error {
 
 function getDemoStore() {
   const saved = localStorage.getItem(storageKey);
-  if (saved) return JSON.parse(saved);
+  if (saved) {
+    const store = JSON.parse(saved);
+    if (!store.users) store.users = [];
+    return store;
+  }
   const initial = {
+    users: [],
     jobs: demoJobs,
     students: demoStudents,
     applications: demoApplications,
@@ -33,7 +39,18 @@ function saveDemoStore(store) {
   localStorage.setItem(storageKey, JSON.stringify(store));
 }
 
+function demoUser(store, token) {
+  return demoUsers[token] || store.users.find((user) => token === `demo-user-${user.id}`) || null;
+}
+
+function publicDemoUser(user) {
+  if (!user) return null;
+  const { passwordHash, ...safeUser } = user;
+  return safeUser;
+}
+
 async function request(path, { method = "GET", body, token } = {}) {
+  if (!API_BASE) return demoRequest(path, method, body, token);
   try {
     const response = await fetch(`${API_BASE}${path}`, {
       method,
@@ -78,14 +95,32 @@ function demoRequest(path, method, body, token) {
     if (body.email === "employer@helpmate.kz" && body.password === "employer123") {
       return { token: "demo-employer", user: demoUsers["demo-employer"] };
     }
-    throw new ApiError("Используйте демонстрационный аккаунт из подсказки.", 401);
+    const email = body.email?.trim().toLowerCase();
+    const user = store.users.find((item) => item.email === email);
+    if (user && bcrypt.compareSync(body.password || "", user.passwordHash)) {
+      return { token: `demo-user-${user.id}`, user: publicDemoUser(user) };
+    }
+    throw new ApiError("Неверный email или пароль.", 401);
   }
 
   if (pathname === "/auth/register" && method === "POST") {
-    const newToken = body.role === "employer" ? "demo-employer" : "demo-student";
-    return { token: newToken, user: { ...demoUsers[newToken], ...body, password: undefined } };
+    const email = body.email?.trim().toLowerCase();
+    if (!["student", "employer"].includes(body.role) || !body.name?.trim() || !email || !body.password || !body.city?.trim()) {
+      throw new ApiError("Заполните все поля формы.", 400);
+    }
+    if (body.password.length < 6) throw new ApiError("Пароль должен содержать минимум 6 символов.", 400);
+    if (store.users.some((user) => user.email === email) || Object.values(demoUsers).some((user) => user.email === email)) {
+      throw new ApiError("Пользователь с таким email уже существует.", 409);
+    }
+    const user = {
+      id: Date.now(), role: body.role, name: body.name.trim(), email,
+      city: body.city.trim(), passwordHash: bcrypt.hashSync(body.password, 10),
+    };
+    store.users.push(user);
+    saveDemoStore(store);
+    return { token: `demo-user-${user.id}`, user: publicDemoUser(user) };
   }
-  if (pathname === "/auth/me") return { user: demoUsers[token] || null };
+  if (pathname === "/auth/me") return { user: publicDemoUser(demoUser(store, token)) };
 
   if (parts[0] === "jobs") {
     if (parts[1] && method === "GET") {
@@ -107,12 +142,17 @@ function demoRequest(path, method, body, token) {
       };
     }
     if (method === "POST") {
-      const job = { ...body, id: Date.now(), employer_id: 2 };
+      const user = demoUser(store, token);
+      if (user?.role !== "employer") throw new ApiError("Войдите как работодатель.", 403);
+      const job = { ...body, id: Date.now(), employer_id: user.id };
       store.jobs.unshift(job);
       saveDemoStore(store);
       return { job };
     }
     if (method === "DELETE") {
+      const job = store.jobs.find((item) => item.id === Number(parts[1]));
+      if (!job) throw new ApiError("Вакансия не найдена.", 404);
+      if (job.employer_id !== demoUser(store, token)?.id) throw new ApiError("Нет доступа к вакансии.", 403);
       store.jobs = store.jobs.filter((job) => job.id !== Number(parts[1]));
       saveDemoStore(store);
       return null;
@@ -121,7 +161,8 @@ function demoRequest(path, method, body, token) {
 
   if (parts[0] === "students") {
     if (pathname === "/students/me/profile" && method === "GET") {
-      return { student: store.students.find((item) => item.user_id === 1) || null };
+      const user = demoUser(store, token);
+      return { student: store.students.find((item) => item.user_id === user?.id) || null };
     }
     if (parts[1] && method === "GET") {
       const student = store.students.find((item) => item.id === Number(parts[1]));
@@ -140,12 +181,14 @@ function demoRequest(path, method, body, token) {
       };
     }
     if (method === "POST") {
+      const user = demoUser(store, token);
+      if (user?.role !== "student") throw new ApiError("Войдите как студент.", 403);
       const student = {
         ...body,
         id: Date.now(),
-        user_id: 1,
-        name: demoUsers["demo-student"].name,
-        city: demoUsers["demo-student"].city,
+        user_id: user.id,
+        name: user.name,
+        city: user.city,
         skills: Array.isArray(body.skills) ? body.skills : body.skills.split(",").map((s) => s.trim()),
       };
       store.students.unshift(student);
@@ -155,6 +198,7 @@ function demoRequest(path, method, body, token) {
     if (method === "PUT") {
       const student = store.students.find((item) => item.id === Number(parts[1]));
       if (!student) throw new ApiError("Анкета не найдена.", 404);
+      if (student.user_id !== demoUser(store, token)?.id) throw new ApiError("Нет доступа к анкете.", 403);
       Object.assign(student, body, {
         skills: Array.isArray(body.skills) ? body.skills : body.skills.split(",").map((s) => s.trim()),
       });
@@ -164,13 +208,17 @@ function demoRequest(path, method, body, token) {
   }
 
   if (parts[0] === "applications") {
-    if (method === "GET") return { applications: store.applications };
+    const user = demoUser(store, token);
+    if (!user) throw new ApiError("Войдите в аккаунт.", 401);
+    if (method === "GET") return { applications: store.applications.filter((item) => user.role === "student" ? item.student_id === user.id : store.jobs.some((job) => job.id === item.job_id && job.employer_id === user.id)) };
     if (method === "POST") {
+      if (user.role !== "student") throw new ApiError("Откликаться могут только студенты.", 403);
       const job = store.jobs.find((item) => item.id === Number(body.job_id));
+      if (!job) throw new ApiError("Вакансия не найдена.", 404);
       const application = {
         id: Date.now(),
         job_id: Number(body.job_id),
-        student_id: 1,
+        student_id: user.id,
         title: job?.title,
         company: job?.company,
         cover_letter: body.cover_letter,
@@ -194,9 +242,10 @@ function demoRequest(path, method, body, token) {
   }
 
   if (parts[0] === "messages") {
-    if (method === "GET") return { messages: store.messages };
+    const user = demoUser(store, token);
+    if (!user) throw new ApiError("Войдите в аккаунт.", 401);
+    if (method === "GET") return { messages: store.messages.filter((message) => message.sender_id === user.id || message.receiver_id === user.id) };
     if (method === "POST") {
-      const user = demoUsers[token] || demoUsers["demo-student"];
       const message = {
         id: Date.now(),
         sender_id: user.id,

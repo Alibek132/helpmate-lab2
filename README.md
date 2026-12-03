@@ -4,6 +4,8 @@ HelpMate is a student employment platform. Students can create profiles, search 
 
 Live frontend: <https://helpmate-lab2.vercel.app>
 
+The published Vercel site is a static demo. New accounts and changes are stored only in the visitor's browser, so they are not shared between devices or other visitors. The Express and SQLite backend runs locally with `pnpm dev`. To connect a separately hosted backend to the published frontend, set `VITE_API_URL` to its public API URL when building the frontend.
+
 ## Lab 7: customer feedback
 
 The `lab7/` folder contains a questionnaire, an empty response table, an analysis template, a defense script and actual before/after screenshots of a preliminary usability change. Search results now show a count and a reset action in both catalogs. This change was made before collecting feedback.
