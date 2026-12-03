@@ -509,6 +509,20 @@ button,
   box-shadow: inset 5px 5px 12px var(--темная-тень), inset -5px -5px 12px var(--светлая-тень);
 }
 
+.results-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px 0 22px;
+}
+
+.results-summary p {
+  margin: 0;
+  color: var(--приглушенный-текст);
+}
+
 .field {
   display: grid;
   gap: 7px;

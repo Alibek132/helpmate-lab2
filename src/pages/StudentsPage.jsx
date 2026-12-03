@@ -27,6 +27,12 @@ export default function StudentsPage() {
 
   useEffect(loadStudents, [loadStudents]);
 
+  function resetFilters() {
+    const empty = { search: "", city: "" };
+    setFilters(empty);
+    setAppliedFilters(empty);
+  }
+
   return (
     <div className="page-main">
       <div className="container">
@@ -40,6 +46,15 @@ export default function StudentsPage() {
           <label className="field"><span>Город</span><select className="select" value={filters.city} onChange={(event) => setFilters({ ...filters, city: event.target.value })}><option value="">Все города</option><option>Алматы</option><option>Астана</option><option>Караганда</option></select></label>
           <button className="button button-primary" type="submit">Найти</button>
         </form>
+
+        {status === "ready" && (
+          <div className="results-summary" aria-live="polite">
+            <p>Найдено анкет: {students.length}</p>
+            {(appliedFilters.search || appliedFilters.city) && (
+              <button className="button button-quiet button-small" type="button" onClick={resetFilters}>Сбросить фильтры</button>
+            )}
+          </div>
+        )}
 
         {status === "loading" && <LoadingState />}
         {status === "error" && <ErrorState message={error} onRetry={loadStudents} />}
@@ -58,7 +73,7 @@ export default function StudentsPage() {
             ))}
           </section>
         )}
-        {status === "ready" && students.length === 0 && <EmptyState title="Анкеты не найдены" text="Попробуйте изменить параметры поиска." />}
+        {status === "ready" && students.length === 0 && <EmptyState title="Анкеты не найдены" text="Измените параметры поиска или сбросьте фильтры." />}
       </div>
     </div>
   );

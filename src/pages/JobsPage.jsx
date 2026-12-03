@@ -52,6 +52,12 @@ export default function JobsPage() {
     setAppliedFilters(filters);
   }
 
+  function resetFilters() {
+    const empty = { search: "", city: "", format: "" };
+    setFilters(empty);
+    setAppliedFilters(empty);
+  }
+
   return (
     <div className="page-main">
       <div className="container">
@@ -81,13 +87,22 @@ export default function JobsPage() {
           <button className="button button-primary" type="submit">Найти</button>
         </form>
 
+        {status === "ready" && (
+          <div className="results-summary" aria-live="polite">
+            <p>Найдено вакансий: {jobs.length}</p>
+            {(appliedFilters.search || appliedFilters.city || appliedFilters.format) && (
+              <button className="button button-quiet button-small" type="button" onClick={resetFilters}>Сбросить фильтры</button>
+            )}
+          </div>
+        )}
+
         <div className="content-layout">
           <section className="card-list" aria-live="polite">
             {status === "loading" && <LoadingState />}
             {status === "error" && <ErrorState message={error} onRetry={loadJobs} />}
             {status === "ready" && jobs.map((job) => <JobCard key={job.id} job={job} />)}
             {status === "ready" && jobs.length === 0 && (
-              <EmptyState title="Вакансии не найдены" text="Измените параметры поиска и попробуйте снова." />
+              <EmptyState title="Вакансии не найдены" text="Измените параметры поиска или сбросьте фильтры." />
             )}
           </section>
           <aside className="sidebar">

@@ -1,8 +1,14 @@
-# HelpMate - Labs 2, 4 and 5
+# HelpMate - Labs 2, 4, 5 and 7
 
 HelpMate is a student employment platform. Students can create profiles, search for jobs, apply and write messages. Employers can publish vacancies, review candidates and update application statuses.
 
 Live frontend: <https://helpmate-lab2.vercel.app>
+
+## Lab 7: customer feedback
+
+The `lab7/` folder contains a questionnaire, an empty response table, an analysis template, a defense script and actual before/after screenshots of a preliminary usability change. Search results now show a count and a reset action in both catalogs. This change was made before collecting feedback.
+
+The survey still needs 10-15 real participants. Do not present the empty template or the preliminary change as evidence that customer feedback has already been collected or analyzed.
 
 ## Technology stack
 
