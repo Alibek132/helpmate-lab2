@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import ImagePicker from "../components/ImagePicker.jsx";
 
 function AccessNotice({ role }) {
   return (
@@ -18,7 +19,7 @@ export function PostJobPage() {
   const { user, token } = useAuth();
   const [form, setForm] = useState({
     title: "", company: "", city: "Алматы", work_format: "Гибрид",
-    employment_type: "Частичная занятость", salary: 150000, description: "", requirements: "",
+    employment_type: "Частичная занятость", salary: 150000, description: "", requirements: "", photo_image: null,
   });
   const [error, setError] = useState("");
 
@@ -41,7 +42,7 @@ export function PostJobPage() {
 
   return (
     <div className="page-main"><div className="container">
-      <header className="page-heading"><p className="eyebrow">Для работодателей</p><h1>Опубликуйте вакансию</h1><p>Форма отправляет данные в Express API и сохраняет их в SQLite.</p></header>
+      <header className="page-heading"><p className="eyebrow">Для работодателей</p><h1>Опубликуйте вакансию</h1><p>Расскажите о работе и добавьте фото, чтобы студенты заметили ваше предложение.</p></header>
       <div className="detail-grid">
         <form className="form-panel" onSubmit={submit}>
           <div className="form-grid">
@@ -53,11 +54,12 @@ export function PostJobPage() {
             <label className="field"><span>Оплата в тенге</span><input className="input" type="number" min="0" required value={form.salary} onChange={update("salary")} /></label>
             <label className="field field-full"><span>Описание</span><textarea className="textarea" required value={form.description} onChange={update("description")} /></label>
             <label className="field field-full"><span>Требования</span><textarea className="textarea" required value={form.requirements} onChange={update("requirements")} /></label>
+            <ImagePicker label="Фото вакансии (необязательно)" value={form.photo_image} onChange={(photo_image) => setForm((current) => ({ ...current, photo_image }))} />
           </div>
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="form-actions"><button className="button button-primary" type="submit">Опубликовать</button><Link className="button button-quiet" to="/jobs">Отмена</Link></div>
         </form>
-        <aside className="sidebar"><h2>Что происходит</h2><p>React собирает значения полей и отправляет POST-запрос. Express проверяет роль пользователя, затем выполняет INSERT в таблицу jobs.</p></aside>
+        <aside className="sidebar"><h2>Совет</h2><p>Укажите понятные задачи, график и требования. Фото поможет показать рабочее место или команду.</p></aside>
       </div>
     </div></div>
   );

@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/AsyncState.jsx";
-
-const avatarNumber = (id) => 10 + (Number(id) * 11) % 60;
+import UserAvatar from "../components/UserAvatar.jsx";
 
 export default function StudentsPage() {
   const [filters, setFilters] = useState({ search: "", city: "" });
@@ -62,7 +61,7 @@ export default function StudentsPage() {
           <section className="student-grid">
             {students.map((student) => (
               <article className="student-card" key={student.id}>
-                <img className="avatar" src={`https://i.pravatar.cc/240?img=${avatarNumber(student.id)}`} alt={student.name} />
+                <UserAvatar name={student.name} image={student.avatar_image} />
                 <div>
                   <h2 className="card-title"><Link to={`/students/${student.id}`}>{student.name}</Link></h2>
                   <p className="card-subtitle">{student.specialty}, {student.course} курс, {student.city}</p>

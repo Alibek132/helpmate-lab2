@@ -43,6 +43,12 @@ export function AuthProvider({ children }) {
     return session.user;
   }
 
+  async function updateAvatar(image) {
+    const result = await api.updateAvatar(image, token);
+    localStorage.setItem(userKey, JSON.stringify(result.user));
+    setUser(result.user);
+  }
+
   function logout() {
     localStorage.removeItem(tokenKey);
     localStorage.removeItem(userKey);
@@ -52,7 +58,7 @@ export function AuthProvider({ children }) {
   }
 
   const value = useMemo(
-    () => ({ user, token, loading, login, register, logout }),
+    () => ({ user, token, loading, login, register, updateAvatar, logout }),
     [user, token, loading],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

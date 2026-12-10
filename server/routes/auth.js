@@ -2,6 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { createToken, requireAuth } from "../middleware/auth.js";
 import { publicUser } from "../model.js";
+import { validImage } from "../image.js";
 
 export function authRoutes(db) {
   const router = Router();
@@ -47,6 +48,14 @@ export function authRoutes(db) {
   router.get("/me", requireAuth, async (req, res) => {
     const user = await db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
     if (!user) return res.status(404).json({ error: "Пользователь не найден." });
+    return res.json({ user: publicUser(user) });
+  });
+
+  router.put("/me/avatar", requireAuth, async (req, res) => {
+    const avatar = req.body.avatar_image;
+    if (!validImage(avatar)) return res.status(400).json({ error: "Выберите фото JPEG, PNG или WebP размером до 450 КБ." });
+    await db.prepare("UPDATE users SET avatar_image = ? WHERE id = ?").run(avatar, req.user.id);
+    const user = await db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
     return res.json({ user: publicUser(user) });
   });
 

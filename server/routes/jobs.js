@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth, requireRole } from "../middleware/auth.js";
+import { validImage } from "../image.js";
 
 const jobFields = [
   "title",
@@ -26,7 +27,7 @@ export function jobRoutes(db) {
     const format = req.query.format || "";
     const jobs = await db
       .prepare(`
-        SELECT jobs.*, users.name AS employer_name
+        SELECT jobs.*, users.name AS employer_name, users.avatar_image AS employer_avatar
         FROM jobs
         JOIN users ON users.id = jobs.employer_id
         WHERE (jobs.title LIKE ? OR jobs.company LIKE ? OR jobs.description LIKE ?)
@@ -41,7 +42,7 @@ export function jobRoutes(db) {
   router.get("/:id", async (req, res) => {
     const job = await db
       .prepare(`
-        SELECT jobs.*, users.name AS employer_name, users.email AS employer_email
+        SELECT jobs.*, users.name AS employer_name, users.email AS employer_email, users.avatar_image AS employer_avatar
         FROM jobs JOIN users ON users.id = jobs.employer_id
         WHERE jobs.id = ?
       `)
@@ -53,15 +54,16 @@ export function jobRoutes(db) {
   router.post("/", requireAuth, requireRole("employer"), async (req, res) => {
     const error = validateJob(req.body);
     if (error) return res.status(400).json({ error });
+    if (req.body.photo_image != null && !validImage(req.body.photo_image)) return res.status(400).json({ error: "Недопустимое фото вакансии." });
 
     const values = jobFields.map((field) => req.body[field]);
     const result = await db
       .prepare(`
         INSERT INTO jobs
-          (employer_id, title, company, city, work_format, employment_type, salary, description, requirements)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (employer_id, title, company, city, work_format, employment_type, salary, description, requirements, photo_image)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
-      .run(req.user.id, ...values);
+      .run(req.user.id, ...values, req.body.photo_image || null);
     const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(result.lastInsertRowid);
     return res.status(201).json({ job });
   });
@@ -76,15 +78,16 @@ export function jobRoutes(db) {
     const nextJob = Object.fromEntries(
       jobFields.map((field) => [field, req.body[field] ?? current[field]]),
     );
+    if (req.body.photo_image !== undefined && !validImage(req.body.photo_image)) return res.status(400).json({ error: "Недопустимое фото вакансии." });
     const error = validateJob(nextJob);
     if (error) return res.status(400).json({ error });
 
     await db.prepare(`
       UPDATE jobs SET
         title = ?, company = ?, city = ?, work_format = ?, employment_type = ?,
-        salary = ?, description = ?, requirements = ?
+        salary = ?, description = ?, requirements = ?, photo_image = ?
       WHERE id = ?
-    `).run(...jobFields.map((field) => nextJob[field]), req.params.id);
+    `).run(...jobFields.map((field) => nextJob[field]), req.body.photo_image === undefined ? current.photo_image : req.body.photo_image, req.params.id);
     return res.json({ job: await db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id) });
   });
 

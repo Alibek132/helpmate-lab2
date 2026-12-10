@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { ErrorState, LoadingState } from "../components/AsyncState.jsx";
 import { formatSalary } from "./JobsPage.jsx";
+import UserAvatar from "../components/UserAvatar.jsx";
 
 export default function StudentProfilePage() {
   const { id } = useParams();
@@ -20,7 +21,7 @@ export default function StudentProfilePage() {
     <div className="page-main">
       <div className="container">
         <section className="profile-header">
-          <img className="profile-avatar" src={`https://i.pravatar.cc/400?img=${10 + Number(student.id) * 11}`} alt={student.name} />
+          <UserAvatar name={student.name} image={student.avatar_image} large />
           <div><p className="eyebrow">Открыт к предложениям</p><h1>{student.name}</h1><p>{student.specialty}, {student.university}, {student.course} курс</p></div>
           <Link className="button button-primary" to="/messages">Пригласить</Link>
         </section>

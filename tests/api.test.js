@@ -135,6 +135,49 @@ test("student profile and application are stored in database", async () => {
   assert.equal(applications.data.applications[0].job_id, 1);
 });
 
+test("avatar and job photo are saved and returned to visitors", async () => {
+  const photo = "data:image/jpeg;base64,/9j/4AAQ";
+  const studentSession = await api("/auth/login", {
+    method: "POST", body: { email: "student@helpmate.kz", password: "student123" },
+  });
+  const studentToken = studentSession.data.token;
+  const avatar = await api("/auth/me/avatar", {
+    method: "PUT", headers: { Authorization: `Bearer ${studentToken}` },
+    body: { avatar_image: photo },
+  });
+  assert.equal(avatar.response.status, 200);
+  assert.equal(avatar.data.user.avatar_image, photo);
+  const profiles = await api("/students");
+  assert.equal(profiles.data.students.find((item) => item.user_id === studentSession.data.user.id).avatar_image, photo);
+
+  const employerSession = await api("/auth/login", {
+    method: "POST", body: { email: "employer@helpmate.kz", password: "employer123" },
+  });
+  const created = await api("/jobs", {
+    method: "POST", headers: { Authorization: `Bearer ${employerSession.data.token}` },
+    body: {
+      title: "Фото вакансии", company: "Test Company", city: "Алматы",
+      work_format: "Гибрид", employment_type: "Стажировка", salary: 100000,
+      description: "Описание", requirements: "Требования", photo_image: photo,
+    },
+  });
+  assert.equal(created.response.status, 201);
+  const visible = await api(`/jobs/${created.data.job.id}`);
+  assert.equal(visible.data.job.photo_image, photo);
+  const removedPhoto = await api(`/jobs/${created.data.job.id}`, {
+    method: "PUT", headers: { Authorization: `Bearer ${employerSession.data.token}` },
+    body: { photo_image: null },
+  });
+  assert.equal(removedPhoto.response.status, 200);
+  assert.equal(removedPhoto.data.job.photo_image, null);
+
+  const invalid = await api("/auth/me/avatar", {
+    method: "PUT", headers: { Authorization: `Bearer ${studentToken}` },
+    body: { avatar_image: "data:image/svg+xml;base64,PHN2Zz4=" },
+  });
+  assert.equal(invalid.response.status, 400);
+});
+
 test("asynchronous database shares registration and published jobs across sessions", async () => {
   const local = createDatabase(":memory:");
   const asyncDatabase = {

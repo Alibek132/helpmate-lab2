@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { ErrorState, LoadingState } from "../components/AsyncState.jsx";
 import { formatSalary } from "./JobsPage.jsx";
+import ImagePicker from "../components/ImagePicker.jsx";
 
 export default function JobDetailsPage() {
   const { id } = useParams();
@@ -49,6 +50,7 @@ export default function JobDetailsPage() {
         </header>
         <div className="detail-grid">
           <article className="detail-panel">
+            {job.photo_image && <img className="job-detail-photo" src={job.photo_image} alt={`Фото вакансии: ${job.title}`} />}
             <h2>О вакансии</h2><p>{job.description}</p>
             <h2>Требования</h2><p>{job.requirements}</p>
             <div className="meta-grid">
@@ -68,7 +70,16 @@ export default function JobDetailsPage() {
             )}
             {!user && <Link className="button button-primary" to="/login">Войти для отклика</Link>}
             {user?.role === "employer" && Number(job.employer_id) === Number(user.id) && (
-              <button className="button button-danger" type="button" onClick={removeJob}>Удалить вакансию</button>
+              <>
+                <ImagePicker label="Фото вакансии" value={job.photo_image} onChange={async (photo_image) => {
+                  try {
+                    const result = await api.updateJob(id, { photo_image }, token);
+                    setJob((current) => ({ ...current, ...result.job }));
+                    setNotice("Фото вакансии сохранено.");
+                  } catch (requestError) { setNotice(requestError.message); }
+                }} />
+                <button className="button button-danger" type="button" onClick={removeJob}>Удалить вакансию</button>
+              </>
             )}
             <Link className="button button-quiet" to="/jobs">Назад к вакансиям</Link>
             {notice && <p className="form-message" role="status">{notice}</p>}

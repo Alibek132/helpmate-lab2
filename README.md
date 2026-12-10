@@ -2,6 +2,8 @@
 
 HelpMate is a student employment platform. Students can create profiles, search for jobs, apply and write messages. Employers can publish vacancies, review candidates and update application statuses.
 
+Users can add an avatar in `/profile`; student avatars appear in the candidate catalog and profile. Employers can attach one photo when publishing or editing a vacancy; it appears in the vacancy list and detail page. JPEG, PNG and WebP files are resized in the browser before storage. The API accepts images up to roughly 450 KB and rejects other formats. Existing local and remote databases gain the new columns automatically.
+
 Live frontend: <https://helpmate-lab2.vercel.app>
 
 The project supports a Vercel API backed by Turso. Until `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `JWT_SECRET` are configured in Vercel, the published site uses a browser-only demo. After connecting the database and redeploying, new accounts and vacancies are shared across devices. Existing browser-demo accounts and data are not migrated automatically. The local Express backend continues to use SQLite with `pnpm dev`.
@@ -85,6 +87,7 @@ pnpm start
 | POST | `/api/auth/register` | Create a user and hash the password |
 | POST | `/api/auth/login` | Verify credentials and return JWT |
 | GET | `/api/auth/me` | Get the current user |
+| PUT | `/api/auth/me/avatar` | Add or remove the current user's avatar |
 | GET, POST | `/api/jobs` | Read or create vacancies |
 | GET, PUT, DELETE | `/api/jobs/:id` | Read, update or delete one vacancy |
 | GET, POST | `/api/students` | Read or create student profiles |
@@ -98,8 +101,8 @@ pnpm start
 
 SQLite creates `database/helpmate.db` when the API starts.
 
-- `users`: account role, name, email, hashed password and city.
-- `jobs`: employer, vacancy details, format, salary and requirements.
+- `users`: account role, name, email, hashed password, city and avatar.
+- `jobs`: employer, vacancy details, format, salary, requirements and optional photo.
 - `student_profiles`: education, skills, availability and expected salary.
 - `applications`: relation between a job and a student plus its status.
 - `messages`: sender, receiver, text and creation time.

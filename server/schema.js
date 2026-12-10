@@ -6,6 +6,7 @@ export const schemaSql = `
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
+      avatar_image TEXT,
       city TEXT NOT NULL DEFAULT 'Алматы',
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
@@ -21,6 +22,7 @@ export const schemaSql = `
       salary INTEGER NOT NULL CHECK (salary >= 0),
       description TEXT NOT NULL,
       requirements TEXT NOT NULL,
+      photo_image TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE
     );

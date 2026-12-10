@@ -3,22 +3,34 @@ import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/AsyncState.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import ImagePicker from "../components/ImagePicker.jsx";
+import UserAvatar from "../components/UserAvatar.jsx";
 
 function LoginRequired() {
   return <EmptyState title="Войдите в аккаунт" text="Личный кабинет доступен после авторизации." action={<Link className="button button-primary" to="/login">Войти</Link>} />;
 }
 
 export function ProfilePage() {
-  const { user, loading } = useAuth();
+  const { user, loading, updateAvatar } = useAuth();
+  const [avatarError, setAvatarError] = useState("");
   if (loading) return <div className="page-main"><div className="container"><LoadingState /></div></div>;
   if (!user) return <div className="page-main"><div className="container"><LoginRequired /></div></div>;
 
   return (
     <div className="page-main"><div className="container">
       <section className="profile-header">
-        <div className="profile-monogram" aria-hidden="true">{user.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</div>
+        <UserAvatar name={user.name} image={user.avatar_image} large />
         <div><p className="eyebrow">Личный кабинет</p><h1>{user.name}</h1><p>{user.role === "student" ? "Студент" : "Работодатель"}, {user.city}</p></div>
         <Link className="button button-primary" to={user.role === "student" ? "/post-resume" : "/post-job"}>{user.role === "student" ? "Изменить анкету" : "Создать вакансию"}</Link>
+      </section>
+      <section className="soft-card avatar-editor">
+        <h2>Фото профиля</h2>
+        <p>Аватар увидят другие пользователи рядом с вашей анкетой.</p>
+        <ImagePicker label="Выберите аватар" value={user.avatar_image} onChange={async (image) => {
+          setAvatarError("");
+          try { await updateAvatar(image); } catch (error) { setAvatarError(error.message); }
+        }} />
+        {avatarError && <p className="form-error" role="alert">{avatarError}</p>}
       </section>
       <section className="dashboard-grid">
         <div className="dashboard-stat"><span>Роль</span><strong>{user.role === "student" ? "Студент" : "Компания"}</strong></div>

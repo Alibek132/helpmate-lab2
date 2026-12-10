@@ -8,6 +8,7 @@ export const formatSalary = (salary) => `${Number(salary).toLocaleString("ru-RU"
 export function JobCard({ job }) {
   return (
     <article className="job-card">
+      {job.photo_image && <img className="job-photo" src={job.photo_image} alt={`Фото вакансии: ${job.title}`} />}
       <div className="company-logo" aria-hidden="true">{job.company.slice(0, 2).toUpperCase()}</div>
       <div>
         <h2 className="card-title"><Link to={`/jobs/${job.id}`}>{job.title}</Link></h2>

@@ -28,6 +28,13 @@ export function createDatabase(databasePath = process.env.DB_PATH || "./database
 
 function createTables(db) {
   db.exec(schemaSql);
+  // Добавляем новые поля и в базу, созданную до появления загрузки фото.
+  for (const [table, column] of [["users", "avatar_image"], ["jobs", "photo_image"]]) {
+    const columns = db.prepare(`PRAGMA table_info(${table})`).all();
+    if (!columns.some((item) => item.name === column)) {
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+    }
+  }
 }
 
 function seedDatabase(db) {

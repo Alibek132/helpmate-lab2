@@ -22,10 +22,12 @@ function getDemoStore() {
   if (saved) {
     const store = JSON.parse(saved);
     if (!store.users) store.users = [];
+    if (!store.avatars) store.avatars = {};
     return store;
   }
   const initial = {
     users: [],
+    avatars: {},
     jobs: demoJobs,
     students: demoStudents,
     applications: demoApplications,
@@ -40,7 +42,13 @@ function saveDemoStore(store) {
 }
 
 function demoUser(store, token) {
-  return demoUsers[token] || store.users.find((user) => token === `demo-user-${user.id}`) || null;
+  const sample = demoUsers[token];
+  return sample ? { ...sample, avatar_image: store.avatars[sample.id] || null } : store.users.find((user) => token === `demo-user-${user.id}`) || null;
+}
+
+function demoStudent(store, student) {
+  const account = store.users.find((user) => user.id === student.user_id);
+  return { ...student, avatar_image: account?.avatar_image || store.avatars[student.user_id] || null };
 }
 
 function publicDemoUser(user) {
@@ -123,6 +131,16 @@ function demoRequest(path, method, body, token) {
     return { token: `demo-user-${user.id}`, user: publicDemoUser(user) };
   }
   if (pathname === "/auth/me") return { user: publicDemoUser(demoUser(store, token)) };
+  if (pathname === "/auth/me/avatar" && method === "PUT") {
+    const user = demoUser(store, token);
+    if (!user) throw new ApiError("Сначала войдите в аккаунт.", 401);
+    if (body.avatar_image !== null && !/^data:image\/(jpeg|png|webp);base64,/.test(body.avatar_image || "")) throw new ApiError("Недопустимое фото.", 400);
+    const saved = store.users.find((item) => item.id === user.id);
+    if (saved) saved.avatar_image = body.avatar_image;
+    else store.avatars[user.id] = body.avatar_image;
+    saveDemoStore(store);
+    return { user: publicDemoUser(demoUser(store, token)) };
+  }
 
   if (parts[0] === "jobs") {
     if (parts[1] && method === "GET") {
@@ -151,6 +169,14 @@ function demoRequest(path, method, body, token) {
       saveDemoStore(store);
       return { job };
     }
+    if (method === "PUT") {
+      const job = store.jobs.find((item) => item.id === Number(parts[1]));
+      if (!job) throw new ApiError("Вакансия не найдена.", 404);
+      if (job.employer_id !== demoUser(store, token)?.id) throw new ApiError("Нет доступа к вакансии.", 403);
+      Object.assign(job, body);
+      saveDemoStore(store);
+      return { job };
+    }
     if (method === "DELETE") {
       const job = store.jobs.find((item) => item.id === Number(parts[1]));
       if (!job) throw new ApiError("Вакансия не найдена.", 404);
@@ -164,12 +190,13 @@ function demoRequest(path, method, body, token) {
   if (parts[0] === "students") {
     if (pathname === "/students/me/profile" && method === "GET") {
       const user = demoUser(store, token);
-      return { student: store.students.find((item) => item.user_id === user?.id) || null };
+      const student = store.students.find((item) => item.user_id === user?.id);
+      return { student: student ? demoStudent(store, student) : null };
     }
     if (parts[1] && method === "GET") {
       const student = store.students.find((item) => item.id === Number(parts[1]));
       if (!student) throw new ApiError("Анкета не найдена.", 404);
-      return { student };
+      return { student: demoStudent(store, student) };
     }
     if (method === "GET") {
       const search = (query.get("search") || "").toLowerCase();
@@ -179,7 +206,7 @@ function demoRequest(path, method, body, token) {
           (student) =>
             (!search || `${student.name} ${student.specialty}`.toLowerCase().includes(search)) &&
             (!city || student.city === city),
-        ),
+        ).map((student) => demoStudent(store, student)),
       };
     }
     if (method === "POST") {
@@ -278,9 +305,11 @@ export const api = {
   login: (data) => request("/auth/login", { method: "POST", body: data }),
   register: (data) => request("/auth/register", { method: "POST", body: data }),
   me: (token) => request("/auth/me", { token }),
+  updateAvatar: (avatar_image, token) => request("/auth/me/avatar", { method: "PUT", body: { avatar_image }, token }),
   getJobs: (filters) => request(`/jobs${queryString(filters)}`),
   getJob: (id) => request(`/jobs/${id}`),
   createJob: (data, token) => request("/jobs", { method: "POST", body: data, token }),
+  updateJob: (id, data, token) => request(`/jobs/${id}`, { method: "PUT", body: data, token }),
   deleteJob: (id, token) => request(`/jobs/${id}`, { method: "DELETE", token }),
   getStudents: (filters) => request(`/students${queryString(filters)}`),
   getStudent: (id) => request(`/students/${id}`),

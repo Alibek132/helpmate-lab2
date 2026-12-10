@@ -30,7 +30,7 @@ function serializeProfile(body) {
 async function selectProfile(db, id) {
   return await db
     .prepare(`
-      SELECT student_profiles.*, users.name, users.email, users.city
+      SELECT student_profiles.*, users.name, users.email, users.city, users.avatar_image
       FROM student_profiles JOIN users ON users.id = student_profiles.user_id
       WHERE student_profiles.id = ?
     `)
@@ -45,7 +45,7 @@ export function studentRoutes(db) {
     const city = req.query.city || "";
     const profiles = (await db
       .prepare(`
-        SELECT student_profiles.*, users.name, users.email, users.city
+        SELECT student_profiles.*, users.name, users.email, users.city, users.avatar_image
         FROM student_profiles JOIN users ON users.id = student_profiles.user_id
         WHERE (users.name LIKE ? OR student_profiles.specialty LIKE ? OR student_profiles.skills LIKE ?)
           AND (? = '' OR users.city = ?)
@@ -59,7 +59,7 @@ export function studentRoutes(db) {
   router.get("/me/profile", requireAuth, requireRole("student"), async (req, res) => {
     const profile = await db
       .prepare(`
-        SELECT student_profiles.*, users.name, users.email, users.city
+        SELECT student_profiles.*, users.name, users.email, users.city, users.avatar_image
         FROM student_profiles JOIN users ON users.id = student_profiles.user_id
         WHERE student_profiles.user_id = ?
       `)
