@@ -8,7 +8,7 @@ export function applicationRoutes(db) {
   router.get("/", async (req, res) => {
     const applications = await (req.user.role === "student"
       ? db.prepare(`
-          SELECT applications.*, jobs.title, jobs.company, jobs.city, jobs.salary
+          SELECT applications.*, jobs.title, jobs.company, jobs.city, jobs.salary, jobs.employer_id
           FROM applications JOIN jobs ON jobs.id = applications.job_id
           WHERE applications.student_id = ?
           ORDER BY applications.created_at DESC
@@ -30,6 +30,7 @@ export function applicationRoutes(db) {
     if (req.user.role !== "student") {
       return res.status(403).json({ error: "Отклик может отправить только студент." });
     }
+    if (!Number.isSafeInteger(Number(req.body.job_id)) || Number(req.body.job_id) < 1 || (req.body.cover_letter !== undefined && (typeof req.body.cover_letter !== "string" || req.body.cover_letter.length > 4000))) return res.status(400).json({ error: "Проверьте вакансию и текст отклика." });
     const job = await db.prepare("SELECT id FROM jobs WHERE id = ?").get(req.body.job_id);
     if (!job) return res.status(404).json({ error: "Вакансия не найдена." });
 

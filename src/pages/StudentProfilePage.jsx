@@ -23,7 +23,7 @@ export default function StudentProfilePage() {
         <section className="profile-header">
           <UserAvatar name={student.name} image={student.avatar_image} large />
           <div><p className="eyebrow">Открыт к предложениям</p><h1>{student.name}</h1><p>{student.specialty}, {student.university}, {student.course} курс</p></div>
-          <Link className="button button-primary" to="/messages">Пригласить</Link>
+          <Link className="button button-primary" to={`/messages?to=${student.user_id}`}>Пригласить</Link>
         </section>
         <div className="profile-layout">
           <div className="card-list">

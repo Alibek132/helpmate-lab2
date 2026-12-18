@@ -40,30 +40,20 @@ test("reviews validate consent and publish the same response for a new visitor",
   }
 });
 
-test("browser demo reports local storage and never inserts example reviews", async () => {
+test("client never reports local persistence when the shared API is unavailable", async () => {
   const { createServer } = await import("vite");
   const vite = await createServer({ server: { middlewareMode: true }, appType: "custom" });
   const originalFetch = globalThis.fetch;
-  const originalStorage = globalThis.localStorage;
-  const values = new Map();
-  globalThis.localStorage = { getItem: (key) => values.get(key) || null, setItem: (key, value) => values.set(key, value) };
-  globalThis.fetch = async () => new Response(JSON.stringify({ code: "DATABASE_NOT_CONFIGURED" }), { status: 503 });
+  globalThis.fetch = async () => new Response(JSON.stringify({ code: "DATABASE_NOT_CONFIGURED", error: "Общая база пока не подключена." }), { status: 503 });
   try {
     const { api } = await vite.ssrLoadModule("/src/api.js");
-    assert.deepEqual((await api.getReviews()).reviews, []);
-    const saved = await api.createReview(response);
-    assert.equal(saved.storage, "browser");
-    const loaded = await api.getReviews();
-    assert.equal(loaded.reviews.length, 1);
-    assert.equal(loaded.reviews[0].id, saved.review.id);
-    // При обрыве соединения не сообщаем, что сервер принял отзыв.
+    await assert.rejects(api.getReviews(), /база пока не подключена/);
+    await assert.rejects(api.createReview(response), /база пока не подключена/);
+    await assert.rejects(api.register({ email: "test@example.test" }), /база пока не подключена/);
     globalThis.fetch = async () => { throw new TypeError("Network unavailable"); };
-    await assert.rejects(api.createReview(response), /Не удалось отправить/);
-    assert.equal((await api.getReviews()).reviews.length, 1);
+    await assert.rejects(api.createReview(response), /Не удалось связаться/);
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalStorage === undefined) delete globalThis.localStorage;
-    else globalThis.localStorage = originalStorage;
     await vite.close();
   }
 });

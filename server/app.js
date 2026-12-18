@@ -10,11 +10,18 @@ import { reviewRoutes } from "./routes/reviews.js";
 // createApp получает базу данных снаружи. Это упрощает тестирование API.
 export function createApp(db) {
   const app = express();
+  app.disable("x-powered-by");
+  app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 
   app.use(cors({ origin: true }));
   app.use(express.json({ limit: "2mb" }));
+  app.use((req, res, next) => {
+    if (["POST", "PUT", "PATCH"].includes(req.method) && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Отправьте данные формы в формате JSON." });
+    next();
+  });
 
-  app.get("/api/health", (_req, res) => {
+  app.get("/api/health", async (_req, res) => {
+    await db.prepare("SELECT 1 AS connected").get();
     res.json({ status: "ok", database: process.env.TURSO_DATABASE_URL ? "turso" : "sqlite", timestamp: new Date().toISOString() });
   });
 
@@ -40,7 +47,8 @@ export function createApp(db) {
 
   app.use((error, _req, res, _next) => {
     console.error(error);
-    res.status(500).json({ error: "Внутренняя ошибка сервера." });
+    const status = error.type === "entity.too.large" ? 413 : error.type === "entity.parse.failed" ? 400 : 500;
+    res.status(status).json({ error: status === 413 ? "Изображение или данные слишком большие." : status === 400 ? "Не удалось прочитать данные формы." : "Внутренняя ошибка сервера." });
   });
 
   return app;

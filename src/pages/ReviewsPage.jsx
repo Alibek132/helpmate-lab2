@@ -68,7 +68,7 @@ export default function ReviewsPage() {
       setReviews((current) => [result.review, ...current]);
       setStorage(result.storage);
       setForm(emptyForm);
-      setNotice(result.storage === "browser" ? "Отзыв сохранён в этом браузере. Скачайте ответы CSV, чтобы передать его команде. Другие устройства его пока не увидят." : "Спасибо! Ваш отзыв опубликован и доступен другим посетителям.");
+      setNotice("Спасибо! Ваш отзыв опубликован и доступен другим посетителям.");
     } catch (problem) { setError(problem.message); }
     finally { setBusy(false); }
   }
@@ -79,7 +79,6 @@ export default function ReviewsPage() {
     {status === "loading" && <LoadingState />}
     {status === "error" && <ErrorState message={loadError} onRetry={load} />}
     {status === "ready" && <>
-      {storage === "browser" && <p className="review-storage-note" role="status">Сейчас отзывы сохраняются только в вашем браузере. Для передачи команде скачайте CSV. Общая публикация станет доступна после подключения базы.</p>}
       <div className="reviews-layout">
         <div>
           <section className="soft-card review-summary" aria-label="Оценки посетителей">
@@ -112,7 +111,7 @@ export default function ReviewsPage() {
               </div></details>
               <label className="review-consent"><input type="checkbox" required checked={form.consent} onChange={(event) => setForm((current) => ({ ...current, consent: event.target.checked }))} /><span>Согласен(на) на публикацию всех ответов и их использование в учебном исследовании. Не указываю контакты и личные данные других людей.</span></label>
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button className="button button-primary" type="submit">{busy ? "Сохраняем…" : storage === "browser" ? "Сохранить в этом браузере" : "Опубликовать отзыв"}</button>
+              <button className="button button-primary" type="submit">{busy ? "Сохраняем…" : "Опубликовать отзыв"}</button>
             </fieldset>
             {notice && <p className="form-message" role="status">{notice}</p>}
           </form>

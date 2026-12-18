@@ -14,8 +14,12 @@ const jobFields = [
 ];
 
 function validateJob(body) {
+  if (!body || typeof body !== "object") return "Заполните данные вакансии.";
   const missing = jobFields.filter((field) => body[field] === undefined || body[field] === "");
-  return missing.length ? `Заполните поля: ${missing.join(", ")}` : null;
+  if (missing.length) return `Заполните поля: ${missing.join(", ")}`;
+  if (jobFields.some((field) => field !== "salary" && (typeof body[field] !== "string" || !body[field].trim() || body[field].length > 5000))) return "Проверьте текстовые поля вакансии.";
+  if (typeof body.salary !== "number" || !Number.isFinite(body.salary) || body.salary < 0) return "Укажите оплату числом от 0.";
+  return null;
 }
 
 export function jobRoutes(db) {

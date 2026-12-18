@@ -8,14 +8,14 @@ export function authRoutes(db) {
   const router = Router();
 
   router.post("/register", async (req, res) => {
-    const { role, name, email, password, city = "Алматы" } = req.body;
+    const { role, name, email, password, city = "Алматы" } = req.body || {};
 
-    if (!["student", "employer"].includes(role) || !name || !email || !password) {
+    if (!["student", "employer"].includes(role) || typeof name !== "string" || !name.trim() || name.length > 100 || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 254 || typeof password !== "string" || typeof city !== "string" || !city.trim() || city.length > 100) {
       return res.status(400).json({ error: "Заполните имя, email, пароль и выберите роль." });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ error: "Пароль должен содержать минимум 6 символов." });
+    if (password.length < 6 || Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(400).json({ error: "Пароль должен содержать минимум 6 символов и занимать не больше 72 байт." });
     }
 
     try {
@@ -23,7 +23,7 @@ export function authRoutes(db) {
         .prepare(
           "INSERT INTO users (role, name, email, password_hash, city) VALUES (?, ?, ?, ?, ?)",
         )
-        .run(role, name.trim(), email.trim().toLowerCase(), bcrypt.hashSync(password, 10), city);
+        .run(role, name.trim(), email.trim().toLowerCase(), await bcrypt.hash(password, 10), city.trim());
       const user = await db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
       return res.status(201).json({ token: createToken(user), user: publicUser(user) });
     } catch (error) {
@@ -35,10 +35,11 @@ export function authRoutes(db) {
   });
 
   router.post("/login", async (req, res) => {
-    const email = req.body.email?.trim().toLowerCase();
+    if (typeof req.body?.email !== "string" || typeof req.body?.password !== "string") return res.status(400).json({ error: "Введите email и пароль." });
+    const email = req.body.email.trim().toLowerCase();
     const user = await db.prepare("SELECT * FROM users WHERE email = ?").get(email);
 
-    if (!user || !bcrypt.compareSync(req.body.password || "", user.password_hash)) {
+    if (!user || !(await bcrypt.compare(req.body.password, user.password_hash))) {
       return res.status(401).json({ error: "Неверный email или пароль." });
     }
 

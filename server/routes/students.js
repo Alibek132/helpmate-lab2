@@ -27,6 +27,17 @@ function serializeProfile(body) {
   };
 }
 
+function validateProfile(data) {
+  const missing = profileFields.filter((field) => !data[field] && data[field] !== 0);
+  if (missing.length) return `Заполните поля: ${missing.join(", ")}`;
+  if (!Number.isInteger(data.course) || data.course < 1 || data.course > 6) return "Курс должен быть от 1 до 6.";
+  if (typeof data.expected_salary !== "number" || !Number.isFinite(data.expected_salary) || data.expected_salary < 0) return "Укажите ожидаемую оплату числом от 0.";
+  for (const field of ["specialty", "university", "availability", "work_format", "bio"]) {
+    if (typeof data[field] !== "string" || !data[field].trim() || data[field].length > 5000) return "Проверьте текстовые поля анкеты.";
+  }
+  return null;
+}
+
 async function selectProfile(db, id) {
   return await db
     .prepare(`
@@ -74,11 +85,9 @@ export function studentRoutes(db) {
   });
 
   router.post("/", requireAuth, requireRole("student"), async (req, res) => {
-    const data = serializeProfile(req.body);
-    const missing = profileFields.filter((field) => !data[field] && data[field] !== 0);
-    if (missing.length) {
-      return res.status(400).json({ error: `Заполните поля: ${missing.join(", ")}` });
-    }
+    const data = serializeProfile(req.body || {});
+    const error = validateProfile(data);
+    if (error) return res.status(400).json({ error });
 
     const existing = await db
       .prepare("SELECT id FROM student_profiles WHERE user_id = ?")
@@ -102,7 +111,9 @@ export function studentRoutes(db) {
       return res.status(403).json({ error: "Можно редактировать только свою анкету." });
     }
 
-    const data = serializeProfile({ ...current, ...req.body });
+    const data = serializeProfile({ ...parseProfile(current), ...req.body });
+    const error = validateProfile(data);
+    if (error) return res.status(400).json({ error });
     await db.prepare(`
       UPDATE student_profiles SET
         specialty = ?, university = ?, course = ?, skills = ?, availability = ?,

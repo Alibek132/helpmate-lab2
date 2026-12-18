@@ -1381,6 +1381,15 @@ button,
 
 /* Отзывы посетителей и необязательный опрос об удобстве сайта. */
 .reviews-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: start; }
+.conversation-layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.conversation-list { display: grid; gap: 12px; }
+.conversation-list .button { white-space: normal; overflow-wrap: anywhere; }
+.conversation-layout .chat-panel { width: 100%; min-width: 0; }
+.conversation-layout .chat-body { max-height: 480px; overflow-y: auto; }
+.conversation-layout .bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+.conversation-layout .chat-compose .textarea { min-height: 80px; }
+.profile-jobs { margin: 32px 0; }
+@media (max-width: 760px) { .conversation-layout { grid-template-columns: 1fr; } }
 .review-write-link { margin-top: 20px; }
 .review-summary { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
 .review-average { font-size: 3rem; line-height: 1; }

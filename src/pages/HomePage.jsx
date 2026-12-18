@@ -6,7 +6,7 @@ export default function HomePage() {
   const [stats, setStats] = useState({ jobs: 0, students: 0, cities: 0 });
 
   useEffect(() => {
-    api.stats().then(setStats);
+    api.stats().then(setStats).catch(() => {});
   }, []);
 
   return (

@@ -68,9 +68,11 @@ export default function JobDetailsPage() {
                 <button className="button button-primary" type="button" onClick={apply}>Откликнуться</button>
               </>
             )}
+            {user && Number(job.employer_id) !== Number(user.id) && <Link className="button button-secondary" to={`/messages?to=${job.employer_id}`}>Написать работодателю</Link>}
             {!user && <Link className="button button-primary" to="/login">Войти для отклика</Link>}
             {user?.role === "employer" && Number(job.employer_id) === Number(user.id) && (
               <>
+                <Link className="button button-secondary" to={`/post-job?edit=${job.id}`}>Редактировать вакансию</Link>
                 <ImagePicker label="Фото вакансии" value={job.photo_image} onChange={async (photo_image) => {
                   try {
                     const result = await api.updateJob(id, { photo_image }, token);

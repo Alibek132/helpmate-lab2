@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import ImagePicker from "../components/ImagePicker.jsx";
@@ -17,11 +17,23 @@ function AccessNotice({ role }) {
 export function PostJobPage() {
   const navigate = useNavigate();
   const { user, token } = useAuth();
+  const [search] = useSearchParams();
+  const editId = search.get("edit");
+  const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     title: "", company: "", city: "Алматы", work_format: "Гибрид",
     employment_type: "Частичная занятость", salary: 150000, description: "", requirements: "", photo_image: null,
   });
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!editId || !user) return;
+    setBusy(true);
+    api.getJob(editId).then(({ job }) => {
+      if (Number(job.employer_id) !== Number(user.id)) throw new Error("Можно менять только свою вакансию.");
+      setForm(job);
+    }).catch((problem) => setError(problem.message)).finally(() => setBusy(false));
+  }, [editId, user?.id]);
 
   if (user?.role !== "employer") {
     return <div className="page-main"><div className="container"><AccessNotice role="employer" /></div></div>;
@@ -29,20 +41,23 @@ export function PostJobPage() {
 
   async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     setError("");
+    setBusy(true);
     try {
-      const { job } = await api.createJob({ ...form, salary: Number(form.salary) }, token);
+      const data = { ...form, salary: Number(form.salary) };
+      const { job } = editId ? await api.updateJob(editId, data, token) : await api.createJob(data, token);
       navigate(`/jobs/${job.id}`);
     } catch (requestError) {
       setError(requestError.message);
-    }
+    } finally { setBusy(false); }
   }
 
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
 
   return (
     <div className="page-main"><div className="container">
-      <header className="page-heading"><p className="eyebrow">Для работодателей</p><h1>Опубликуйте вакансию</h1><p>Расскажите о работе и добавьте фото, чтобы студенты заметили ваше предложение.</p></header>
+      <header className="page-heading"><p className="eyebrow">Для работодателей</p><h1>{editId ? "Измените вакансию" : "Опубликуйте вакансию"}</h1><p>Расскажите о работе и добавьте фото, чтобы студенты заметили ваше предложение.</p></header>
       <div className="detail-grid">
         <form className="form-panel" onSubmit={submit}>
           <div className="form-grid">
@@ -57,7 +72,7 @@ export function PostJobPage() {
             <ImagePicker label="Фото вакансии (необязательно)" value={form.photo_image} onChange={(photo_image) => setForm((current) => ({ ...current, photo_image }))} />
           </div>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="form-actions"><button className="button button-primary" type="submit">Опубликовать</button><Link className="button button-quiet" to="/jobs">Отмена</Link></div>
+          <div className="form-actions"><button className="button button-primary" type="submit" disabled={busy}>{busy ? "Сохраняем…" : editId ? "Сохранить изменения" : "Опубликовать"}</button><Link className="button button-quiet" to="/jobs">Отмена</Link></div>
         </form>
         <aside className="sidebar"><h2>Совет</h2><p>Укажите понятные задачи, график и требования. Фото поможет показать рабочее место или команду.</p></aside>
       </div>

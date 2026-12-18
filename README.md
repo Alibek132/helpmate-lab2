@@ -4,13 +4,17 @@ HelpMate is a student employment platform. Students can create profiles, search 
 
 Users can add an avatar in `/profile`; student avatars appear in the candidate catalog and profile. Employers can attach one photo when publishing or editing a vacancy; it appears in the vacancy list and detail page. JPEG, PNG and WebP files are resized in the browser before storage. The API accepts images up to roughly 450 KB and rejects other formats. Existing local and remote databases gain the new columns automatically.
 
-Live frontend: <https://helpmate-lab2.vercel.app>
+Live site: <https://helpmate-lab2.vercel.app>
 
-The project supports a Vercel API backed by Turso. Until `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `JWT_SECRET` are configured in Vercel, the published site uses a browser-only demo. After connecting the database and redeploying, new accounts and vacancies are shared across devices. Existing browser-demo accounts and data are not migrated automatically. The local Express backend continues to use SQLite with `pnpm dev`.
+The published Express API uses one shared Turso database. Accounts, vacancies, student profiles, applications, messages, reviews and photos are stored on the server. Users sign in from another browser with the same email and password. Passwords are stored as bcrypt hashes. JWT sessions last eight hours and remain local to each signed-in browser.
+
+There is no automatic browser-only fallback. A network or database error leaves the form on screen and displays an error. Data from the old browser demo is not automatically migrated. Existing demo users should register again. The local development server uses SQLite with `pnpm dev`.
+
+Production requires `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `JWT_SECRET` in Vercel. Database credentials remain server-side and are not included in the client bundle. Environment changes require a new deployment.
 
 ## Lab 7: customer feedback
 
-The `/reviews` page accepts a rating, written feedback and optional usability survey answers without sign-in. With a connected backend, responses are stored in the `reviews` SQL table and returned by `GET /api/reviews`. `POST /api/reviews` validates consent, lengths, role and ratings before inserting a response. If the deployment explicitly reports that its database is not configured, the page clearly identifies browser-only storage and offers a CSV download. Browser-only responses are not automatically migrated to the server.
+The `/reviews` page accepts a rating, written feedback and optional usability survey answers without sign-in. With a connected backend, responses are stored in the `reviews` SQL table and returned by `GET /api/reviews`. `POST /api/reviews` validates consent, lengths, role and ratings before inserting a response. Responses can be exported as CSV for analysis. Submissions require a successful server response and never fall back to browser storage.
 
 Three clearly labeled fictional examples live in `src/reviewExamples.js`. They are excluded from response counts, averages and CSV exports. They are not survey evidence. All submitted answers are publicly readable and the form asks for consent. The service does not verify the identity or uniqueness of participants, so the team must verify participant eligibility separately. The CSV contains exactly the available responses and identifies the storage mode.
 
@@ -26,7 +30,7 @@ The survey still needs 10-15 real participants. Do not present the empty templat
 
 - React 19 for reusable UI components.
 - Vite for development and production builds.
-- React Router for 13 client-side routes.
+- React Router for 14 client-side routes.
 - Native CSS with the Neumorphism reference from Dummy.my.
 - Responsive layouts, dark system theme, loading, empty and error states.
 - Controlled React forms, filtering, authentication state and interactive actions.
@@ -59,7 +63,7 @@ pnpm build
 pnpm start
 ```
 
-## Demo accounts
+## Local development sample accounts
 
 | Role | Email | Password |
 |---|---|---|
@@ -82,6 +86,7 @@ pnpm start
 | `/profile` | User dashboard |
 | `/applications` | Applications and status management |
 | `/messages` | Student and employer chat |
+| `/reviews` | Public reviews, usability survey and CSV export |
 | `/about` | Project architecture and lab explanation |
 
 ## API endpoints
@@ -100,6 +105,9 @@ pnpm start
 | GET, PUT, DELETE | `/api/students/:id` | Read, update or delete one profile |
 | GET, POST | `/api/applications` | Read or create applications |
 | PUT, DELETE | `/api/applications/:id` | Change status or delete an application |
+| GET | `/api/messages/contacts` | Get the current user’s conversations |
+| GET | `/api/messages/contacts/:id` | Get the selected recipient |
+| GET, POST | `/api/reviews` | Read or submit public feedback |
 | GET, POST | `/api/messages` | Read or send messages |
 | DELETE | `/api/messages/:id` | Delete a sent message |
 
