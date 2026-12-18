@@ -5,6 +5,7 @@ const navigation = [
   ["/", "Главная"],
   ["/jobs", "Вакансии"],
   ["/students", "Студенты"],
+  ["/reviews", "Отзывы"],
   ["/post-job", "Разместить вакансию"],
   ["/post-resume", "Создать анкету"],
 ];
@@ -70,6 +71,7 @@ export default function Layout() {
               <NavLink to="/jobs">Вакансии</NavLink>
               <NavLink to="/students">Студенты</NavLink>
               <NavLink to="/about">О проекте</NavLink>
+              <NavLink to="/reviews">Отзывы и предложения</NavLink>
             </div>
             <div className="footer-links">
               <h3>Аккаунт</h3>

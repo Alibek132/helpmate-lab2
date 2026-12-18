@@ -6,6 +6,7 @@ import {
   demoUsers,
 } from "./demoData.js";
 import bcrypt from "bcryptjs";
+import { validateReview } from "../shared/reviews.js";
 
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
 const storageKey = "helpmate-demo-database";
@@ -23,6 +24,7 @@ function getDemoStore() {
     const store = JSON.parse(saved);
     if (!store.users) store.users = [];
     if (!store.avatars) store.avatars = {};
+    if (!store.reviews) store.reviews = [];
     return store;
   }
   const initial = {
@@ -32,6 +34,7 @@ function getDemoStore() {
     students: demoStudents,
     applications: demoApplications,
     messages: demoMessages,
+    reviews: [],
   };
   localStorage.setItem(storageKey, JSON.stringify(initial));
   return initial;
@@ -79,6 +82,7 @@ async function request(path, { method = "GET", body, token } = {}) {
     return response.status === 204 ? null : await response.json();
   } catch (error) {
     if (error instanceof ApiError) throw error;
+    if (path === "/reviews" && method !== "GET") throw new ApiError("Не удалось отправить отзыв. Проверьте соединение и попробуйте снова.", 503);
     return demoRequest(path, method, body, token);
   }
 }
@@ -90,6 +94,16 @@ function demoRequest(path, method, body, token) {
   const parts = pathname.split("/").filter(Boolean);
 
   if (pathname === "/health") return { status: "demo", database: "localStorage" };
+  if (pathname === "/reviews" && method === "GET") return { reviews: [...store.reviews].reverse(), storage: "browser" };
+  if (pathname === "/reviews" && method === "POST") {
+    let data;
+    try { data = validateReview(body); } catch (error) { throw new ApiError(error.message, 400); }
+    const review = { ...data, id: crypto.randomUUID(), created_at: new Date().toISOString() };
+    store.reviews.push(review);
+    try { saveDemoStore(store); }
+    catch { throw new ApiError("В браузере недостаточно места для сохранения отзыва.", 507); }
+    return { review, storage: "browser" };
+  }
   if (pathname === "/stats") {
     return {
       jobs: store.jobs.length,
@@ -300,6 +314,8 @@ const queryString = (filters = {}) => {
 };
 
 export const api = {
+  getReviews: () => request("/reviews"),
+  createReview: (data) => request("/reviews", { method: "POST", body: data }),
   health: () => request("/health"),
   stats: () => request("/stats"),
   login: (data) => request("/auth/login", { method: "POST", body: data }),

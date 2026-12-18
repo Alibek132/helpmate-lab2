@@ -10,6 +10,12 @@ The project supports a Vercel API backed by Turso. Until `TURSO_DATABASE_URL`, `
 
 ## Lab 7: customer feedback
 
+The `/reviews` page accepts a rating, written feedback and optional usability survey answers without sign-in. With a connected backend, responses are stored in the `reviews` SQL table and returned by `GET /api/reviews`. `POST /api/reviews` validates consent, lengths, role and ratings before inserting a response. If the deployment explicitly reports that its database is not configured, the page clearly identifies browser-only storage and offers a CSV download. Browser-only responses are not automatically migrated to the server.
+
+Three clearly labeled fictional examples live in `src/reviewExamples.js`. They are excluded from response counts, averages and CSV exports. They are not survey evidence. All submitted answers are publicly readable and the form asks for consent. The service does not verify the identity or uniqueness of participants, so the team must verify participant eligibility separately. The CSV contains exactly the available responses and identifies the storage mode.
+
+`docs/LABS_CHECK_RU.txt` records the requirements and submission statuses checked in Teams, plus outstanding work.
+
 The `lab7/` folder contains a questionnaire, an empty response table, an analysis template, a defense script and actual before/after screenshots of a preliminary usability change. Search results now show a count and a reset action in both catalogs. This change was made before collecting feedback.
 
 The survey still needs 10-15 real participants. Do not present the empty template or the preliminary change as evidence that customer feedback has already been collected or analyzed.

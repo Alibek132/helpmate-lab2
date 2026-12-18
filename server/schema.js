@@ -1,5 +1,23 @@
 // Схема таблиц одинаковая для локальной и общей базы.
 export const schemaSql = `
+    CREATE TABLE IF NOT EXISTS reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('student', 'employer', 'other')),
+      rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      comment TEXT NOT NULL,
+      improvements TEXT NOT NULL DEFAULT '',
+      task TEXT,
+      device TEXT,
+      task_success TEXT,
+      difficulties TEXT NOT NULL DEFAULT '',
+      liked TEXT NOT NULL DEFAULT '',
+      findability INTEGER CHECK (findability BETWEEN 1 AND 5),
+      clarity INTEGER CHECK (clarity BETWEEN 1 AND 5),
+      device_ease INTEGER CHECK (device_ease BETWEEN 1 AND 5),
+      search_ease INTEGER CHECK (search_ease BETWEEN 1 AND 5),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       role TEXT NOT NULL CHECK (role IN ('student', 'employer')),

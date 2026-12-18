@@ -9,6 +9,7 @@ import { LoginPage, RegisterPage } from "./pages/AuthPages.jsx";
 import { PostJobPage, PostResumePage } from "./pages/FormPages.jsx";
 import { ApplicationsPage, MessagesPage, ProfilePage } from "./pages/DashboardPages.jsx";
 import AboutPage, { NotFoundPage } from "./pages/AboutPage.jsx";
+import ReviewsPage from "./pages/ReviewsPage.jsx";
 
 const oldRoutes = {
   "/index.html": "/",
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="applications" element={<ApplicationsPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="reviews" element={<ReviewsPage />} />
         {Object.entries(oldRoutes).map(([from, to]) => <Route key={from} path={from} element={<Navigate replace to={to} />} />)}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -5,6 +5,7 @@ import { jobRoutes } from "./routes/jobs.js";
 import { studentRoutes } from "./routes/students.js";
 import { applicationRoutes } from "./routes/applications.js";
 import { messageRoutes } from "./routes/messages.js";
+import { reviewRoutes } from "./routes/reviews.js";
 
 // createApp получает базу данных снаружи. Это упрощает тестирование API.
 export function createApp(db) {
@@ -31,6 +32,7 @@ export function createApp(db) {
   app.use("/api/students", studentRoutes(db));
   app.use("/api/applications", applicationRoutes(db));
   app.use("/api/messages", messageRoutes(db));
+  app.use("/api/reviews", reviewRoutes(db));
 
   app.use((req, res) => {
     res.status(404).json({ error: `Маршрут ${req.method} ${req.path} не найден.` });

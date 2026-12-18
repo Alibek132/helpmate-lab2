@@ -1191,7 +1191,7 @@ button,
 }
 
 /* Адаптация для планшетов */
-@media (max-width: 980px) {
+@media (max-width: 1180px) {
   .main-nav,
   .nav-auth {
     display: none;
@@ -1378,6 +1378,41 @@ button,
   font-size: 0.84rem;
   font-weight: 750;
 }
+
+/* Отзывы посетителей и необязательный опрос об удобстве сайта. */
+.reviews-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: start; }
+.review-write-link { margin-top: 20px; }
+.review-summary { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+.review-average { font-size: 3rem; line-height: 1; }
+.review-bars { display: grid; gap: 7px; }
+.review-bar-row { display: grid; grid-template-columns: 32px 1fr 24px; gap: 8px; align-items: center; }
+.review-bar-row meter { width: 100%; accent-color: var(--акцент); }
+.reviews-list-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 28px 0 18px; }
+.reviews-list-heading h2 { margin: 0; }
+.review-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.review-rating { color: var(--предупреждение); white-space: nowrap; }
+.review-card p.review-byline { margin: 8px 0 14px; font-size: .9rem; }
+.review-card p.review-comment { white-space: pre-wrap; color: var(--текст); overflow-wrap: anywhere; }
+.review-suggestion { border-top: 1px solid var(--приглушенный-текст); padding-top: 14px; overflow-wrap: anywhere; }
+.review-storage-note { padding: 18px; margin-bottom: 24px; border: 1px solid var(--предупреждение); border-radius: var(--маленькое-скругление); }
+.review-form { scroll-margin-top: 100px; min-width: 0; }
+.review-form h2 { margin-top: 0; }
+.review-fields { margin: 0; padding: 0; border: 0; display: grid; gap: 22px; min-width: 0; }
+.review-fields .field > span { font-size: .95rem; }
+.review-fields small { font-size: .875rem; color: var(--приглушенный-текст); }
+.review-rating-field { padding: 0; margin: 0; border: 0; min-width: 0; }
+.review-rating-field legend { font-weight: 700; margin-bottom: 12px; }
+.review-rating-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+.review-rating-options label { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 12px 3px; border: 1px solid var(--приглушенный-текст); border-radius: 10px; cursor: pointer; }
+.review-rating-options label:has(input:checked) { color: #fff; background: var(--акцент); border-color: var(--акцент); }
+.review-rating-options label:focus-within { outline: 3px solid var(--акцент); outline-offset: 2px; }
+.review-consent { display: flex; gap: 10px; font-size: .875rem; align-items: flex-start; }
+.review-consent input { margin-top: 5px; flex-shrink: 0; }
+.review-survey summary, .review-examples summary { cursor: pointer; font-weight: 700; padding: 14px 0; }
+.review-survey[open] .review-fields { margin-top: 14px; }
+.review-examples { margin-top: 28px; }
+@media (max-width: 980px) { .reviews-layout { grid-template-columns: 1fr; } }
+@media (max-width: 460px) { .review-summary { gap: 16px; grid-template-columns: 1fr; } }
 
 .button:disabled {
   cursor: wait;
