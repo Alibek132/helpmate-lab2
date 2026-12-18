@@ -8,7 +8,7 @@ class ApiError extends Error {
 }
 
 // Подтверждаем сохранение только после успешного ответа общей базы.
-async function request(path, { method = "GET", body, token } = {}) {
+async function request(path, { method = "GET", body, token, deleteToken } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   try {
@@ -18,6 +18,7 @@ async function request(path, { method = "GET", body, token } = {}) {
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(deleteToken ? { "X-Review-Delete-Token": deleteToken } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -42,8 +43,9 @@ const queryString = (filters = {}) => {
 };
 
 export const api = {
-  getReviews: () => request("/reviews"),
-  createReview: (data) => request("/reviews", { method: "POST", body: data }),
+  getReviews: (token) => request("/reviews", { token }),
+  createReview: (data, token) => request("/reviews", { method: "POST", body: data, token }),
+  deleteReview: (id, token, deleteToken) => request(`/reviews/${id}`, { method: "DELETE", token, deleteToken }),
   health: () => request("/health"),
   stats: () => request("/stats"),
   login: (data) => request("/auth/login", { method: "POST", body: data }),

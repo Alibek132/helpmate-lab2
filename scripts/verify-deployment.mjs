@@ -12,9 +12,9 @@ const password = randomBytes(24).toString("base64url");
 const employerEmail = `${marker}-employer@example.test`;
 const studentEmail = `${marker}-student@example.test`;
 let reviewId;
-const send = async (path, method = "GET", body, token) => {
+const send = async (path, method = "GET", body, token, deleteToken) => {
   const response = await fetch(base + "/api" + path, {
-    method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(deleteToken ? { "X-Review-Delete-Token": deleteToken } : {}) },
     body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000),
   });
   const data = response.status === 204 ? null : await response.json();
@@ -57,12 +57,22 @@ try {
   assert(history.messages.some((message) => message.text === "Техническая проверка переписки"));
   assert((await send("/messages/contacts", "GET", null, employer.token)).contacts.some((person) => person.id === student.user.id));
   console.log("PASS private conversations and contact selection");
-  const review = (await send("/reviews", "POST", { name: marker, role: "student", rating: 4, comment: "Техническая проверка сохранения отзывов. Это тест сайта, не ответ участника исследования.", consent: true })).review;
+  const review = (await send("/reviews", "POST", { name: marker, role: "student", rating: 4, comment: "Техническая проверка сохранения отзывов. Это тест сайта, не ответ участника исследования.", consent: true }, secondSession.token)).review;
   reviewId = review.id;
   const published = await send("/reviews");
   assert.equal(published.storage, "server");
   assert(published.reviews.some((item) => item.id === reviewId));
   console.log("PASS review visible to an independent visitor");
+  const denied = await fetch(base + `/api/reviews/${reviewId}`, { method: "DELETE", headers: { Authorization: `Bearer ${employer.token}` } });
+  assert.equal(denied.status, 403);
+  assert.equal((await send("/reviews", "GET", null, secondSession.token)).reviews.find((item) => item.id === reviewId).can_delete, true);
+  await send(`/reviews/${reviewId}`, "DELETE", null, secondSession.token);
+  assert(!(await send("/reviews")).reviews.some((item) => item.id === reviewId));
+  console.log("PASS author deletion and rejection of another account");
+  const guest = await send("/reviews", "POST", { name: marker, role: "other", rating: 3, comment: "Техническая проверка гостевого удаления. Это тестовая запись, не отзыв участника.", consent: true });
+  assert(guest.delete_token);
+  await send(`/reviews/${guest.review.id}`, "DELETE", null, null, guest.delete_token);
+  console.log("PASS guest deletion with private receipt");
 } finally {
   await db.prepare("DELETE FROM reviews WHERE name = ?").run(marker);
   const users = await db.prepare("SELECT id FROM users WHERE email IN (?, ?)").all(employerEmail, studentEmail);

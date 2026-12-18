@@ -31,10 +31,12 @@ export default function HomePage() {
       </section>
 
       <section className="container stat-strip" aria-label="Данные платформы">
-        <div className="stat"><strong>{stats.jobs}</strong><span>активных вакансий</span></div>
+        <div className="stat"><strong>{stats.jobs}</strong><span>вакансий в каталоге</span></div>
         <div className="stat"><strong>{stats.students}</strong><span>анкет студентов</span></div>
         <div className="stat"><strong>{stats.cities}</strong><span>города в базе</span></div>
       </section>
+
+      {stats.demo_jobs > 0 && <p className="container form-note">В каталоге есть отмеченные демонстрационные вакансии для знакомства с платформой.</p>}
 
       <section className="section">
         <div className="container">

@@ -16,7 +16,7 @@ Production requires `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `JWT_SECRET` in
 
 The `/reviews` page accepts a rating, written feedback and optional usability survey answers without sign-in. With a connected backend, responses are stored in the `reviews` SQL table and returned by `GET /api/reviews`. `POST /api/reviews` validates consent, lengths, role and ratings before inserting a response. Responses can be exported as CSV for analysis. Submissions require a successful server response and never fall back to browser storage.
 
-Three clearly labeled fictional examples live in `src/reviewExamples.js`. They are excluded from response counts, averages and CSV exports. They are not survey evidence. All submitted answers are publicly readable and the form asks for consent. The service does not verify the identity or uniqueness of participants, so the team must verify participant eligibility separately. The CSV contains exactly the available responses and identifies the storage mode.
+Five demo vacancies and three fictional reviews are defined in `shared/demoContent.js` and published with `scripts/seed-demo-content.mjs`. The script is repeatable and only inserts records with unique demo markers. Demo vacancies are visibly labeled and do not represent real jobs or a responsive employer. Demo reviews are excluded from response counts, averages and CSV exports. They are not survey evidence. All submitted answers are publicly readable and the form asks for consent. Signed-in authors can delete their own reviews from another device. Guest authors receive a random deletion receipt saved only in the current browser. Only its SHA-256 hash is stored in the database, and it is never returned in the public list. Old anonymous reviews without a receipt cannot be assigned to an account by matching a name. The page filters by rating and role, supports sorting and a “mine only” view. CSV exports respect the selected filters and always exclude demo examples. The service does not verify the identity or uniqueness of participants, so the team must verify participant eligibility separately. The CSV contains exactly the available responses and identifies the storage mode.
 
 `docs/LABS_CHECK_RU.txt` records the requirements and submission statuses checked in Teams, plus outstanding work.
 
@@ -108,6 +108,7 @@ pnpm start
 | GET | `/api/messages/contacts` | Get the current user’s conversations |
 | GET | `/api/messages/contacts/:id` | Get the selected recipient |
 | GET, POST | `/api/reviews` | Read or submit public feedback |
+| DELETE | `/api/reviews/:id` | Delete an account-owned review or present its guest deletion receipt |
 | GET, POST | `/api/messages` | Read or send messages |
 | DELETE | `/api/messages/:id` | Delete a sent message |
 

@@ -27,11 +27,12 @@ export function createApp(db) {
 
   app.get("/api/stats", async (_req, res) => {
     const jobs = (await db.prepare("SELECT COUNT(*) AS count FROM jobs").get()).count;
+    const demo_jobs = (await db.prepare("SELECT COUNT(*) AS count FROM jobs WHERE is_demo = 1").get()).count;
     const students = (await db.prepare("SELECT COUNT(*) AS count FROM student_profiles").get()).count;
     const cities = (await db
       .prepare("SELECT COUNT(DISTINCT city) AS count FROM users")
       .get()).count;
-    res.json({ jobs, students, cities });
+    res.json({ jobs, students, cities, demo_jobs });
   });
 
   app.use("/api/auth", authRoutes(db));

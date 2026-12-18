@@ -14,6 +14,7 @@ export function JobCard({ job }) {
         <h2 className="card-title"><Link to={`/jobs/${job.id}`}>{job.title}</Link></h2>
         <p className="card-subtitle">{job.company}, {job.city}</p>
         <div className="tag-row">
+          {Boolean(job.is_demo) && <span className="tag demo-badge">Демо-вакансия</span>}
           <span className="tag">{job.work_format}</span>
           <span className="tag">{job.employment_type}</span>
         </div>
@@ -67,6 +68,7 @@ export default function JobsPage() {
           <h1>Работа под ваш график</h1>
           <p>Стажировки, проекты и подработка от компаний Казахстана.</p>
         </header>
+        {jobs.some((job) => job.is_demo) && <p className="demo-content-note">Демо-вакансии — учебные примеры для знакомства с сайтом. Они отмечены отдельно и не предлагают реальную работу.</p>}
         <form className="toolbar" onSubmit={submitFilters}>
           <label className="field">
             <span>Поиск</span>

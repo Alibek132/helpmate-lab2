@@ -9,6 +9,16 @@ export const reviewMetrics = {
   search_ease: "Удобство поиска и фильтров",
 };
 
+export function filterReviews(reviews, { rating = "", role = "", sort = "newest", mine = false } = {}, guestReceipts = {}) {
+  const result = reviews.filter((review) => (!rating || review.rating === Number(rating)) && (!role || review.role === role) && (!mine || review.can_delete || Boolean(guestReceipts[review.id])));
+  return result.sort((a, b) => sort === "oldest" ? a.id - b.id : sort === "rating" ? b.rating - a.rating || b.id - a.id : b.id - a.id);
+}
+
+export function reviewStatistics(reviews) {
+  const real = reviews.filter((review) => !review.is_demo);
+  return { real, count: real.length, average: real.length ? (real.reduce((sum, item) => sum + item.rating, 0) / real.length).toFixed(1) : "—" };
+}
+
 export function validateReview(body) {
   if (!body || typeof body !== "object") throw new Error("Заполните форму отзыва.");
   const text = (key, min, max, label) => {

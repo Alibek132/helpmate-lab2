@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import bcrypt from "bcryptjs";
-import { schemaSql } from "./schema.js";
+import { schemaSql, schemaAdditions, schemaIndexes } from "./schema.js";
 
 // SQLite хранит все данные проекта в одном локальном файле.
 export function createDatabase(databasePath = process.env.DB_PATH || "./database/helpmate.db") {
@@ -29,12 +29,13 @@ export function createDatabase(databasePath = process.env.DB_PATH || "./database
 function createTables(db) {
   db.exec(schemaSql);
   // Добавляем новые поля и в базу, созданную до появления загрузки фото.
-  for (const [table, column] of [["users", "avatar_image"], ["jobs", "photo_image"]]) {
+  for (const [table, column, definition] of schemaAdditions) {
     const columns = db.prepare(`PRAGMA table_info(${table})`).all();
     if (!columns.some((item) => item.name === column)) {
-      db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
     }
   }
+  for (const statement of schemaIndexes) db.exec(statement);
 }
 
 function seedDatabase(db) {

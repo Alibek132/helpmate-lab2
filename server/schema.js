@@ -3,6 +3,10 @@ export const schemaSql = `
     CREATE TABLE IF NOT EXISTS reviews (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      guest_delete_hash TEXT,
+      is_demo INTEGER NOT NULL DEFAULT 0,
+      seed_key TEXT,
       role TEXT NOT NULL CHECK (role IN ('student', 'employer', 'other')),
       rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
       comment TEXT NOT NULL,
@@ -41,6 +45,8 @@ export const schemaSql = `
       description TEXT NOT NULL,
       requirements TEXT NOT NULL,
       photo_image TEXT,
+      is_demo INTEGER NOT NULL DEFAULT 0,
+      seed_key TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE
     );
@@ -83,3 +89,20 @@ export const schemaSql = `
       FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
     );
   `;
+
+// Поля добавляются и в уже существующие базы без потери записей.
+export const schemaAdditions = [
+  ["users", "avatar_image", "TEXT"],
+  ["jobs", "photo_image", "TEXT"],
+  ["jobs", "is_demo", "INTEGER NOT NULL DEFAULT 0"],
+  ["jobs", "seed_key", "TEXT"],
+  ["reviews", "user_id", "INTEGER REFERENCES users(id) ON DELETE SET NULL"],
+  ["reviews", "guest_delete_hash", "TEXT"],
+  ["reviews", "is_demo", "INTEGER NOT NULL DEFAULT 0"],
+  ["reviews", "seed_key", "TEXT"],
+];
+
+export const schemaIndexes = [
+  "CREATE UNIQUE INDEX IF NOT EXISTS jobs_seed_key_unique ON jobs(seed_key)",
+  "CREATE UNIQUE INDEX IF NOT EXISTS reviews_seed_key_unique ON reviews(seed_key)",
+];

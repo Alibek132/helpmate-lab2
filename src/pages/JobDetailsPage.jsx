@@ -47,6 +47,7 @@ export default function JobDetailsPage() {
           <p className="eyebrow">{job.company}</p>
           <h1>{job.title}</h1>
           <p>{job.city}, {job.work_format}, {job.employment_type}</p>
+          {Boolean(job.is_demo) && <p className="demo-content-note">Демонстрационная вакансия. Можно проверить сохранение отклика, но ответа от реального работодателя здесь не будет.</p>}
         </header>
         <div className="detail-grid">
           <article className="detail-panel">

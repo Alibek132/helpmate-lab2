@@ -28,7 +28,8 @@ test("reviews validate consent and publish the same response for a new visitor",
     assert.equal(saved.clarity, 5);
     assert.equal(saved.findability, null);
     assert.notEqual(saved.id, 999);
-    assert.equal(saved.is_demo, undefined);
+    assert.equal(saved.is_demo, 0);
+    assert.equal(saved.guest_delete_hash, undefined);
     const visitor = await (await fetch(url)).json();
     assert.equal(visitor.storage, "server");
     assert.equal(visitor.reviews[0].id, saved.id);
