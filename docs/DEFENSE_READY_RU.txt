@@ -1,5 +1,5 @@
 HELPMATE — РАБОЧАЯ ВЕРСИЯ ДЛЯ ПОКАЗА
-Проверено 18 декабря 2026 года
+Сервер проверен 18 декабря 2026 года, интерфейс и фильтры — 19 декабря 2026 года
 
 Сайт https://helpmate-lab2.vercel.app/
 GitHub https://github.com/Alibek132/helpmate-lab2

@@ -38,7 +38,7 @@ The survey still needs 10-15 real participants. Do not present the empty templat
 ### Lab 5 Back-end
 
 - Node.js and Express for the REST API.
-- SQLite for persistent relational storage.
+- Turso (libSQL) for shared production storage and SQLite for local development.
 - JSON Web Token for protected API routes.
 - bcryptjs for password hashing.
 - CRUD operations for jobs, student profiles and applications.
@@ -114,13 +114,14 @@ pnpm start
 
 ## Database structure
 
-SQLite creates `database/helpmate.db` when the API starts.
+Local development creates `database/helpmate.db` when the API starts. The published API connects to the shared Turso database through `server/remote-db.js`. Both use the table definitions in `server/schema.js`.
 
 - `users`: account role, name, email, hashed password, city and avatar.
 - `jobs`: employer, vacancy details, format, salary, requirements and optional photo.
 - `student_profiles`: education, skills, availability and expected salary.
 - `applications`: relation between a job and a student plus its status.
 - `messages`: sender, receiver, text and creation time.
+- `reviews`: ratings, written feedback, survey answers, account ownership or a hashed guest deletion receipt, and demo markers.
 
 Foreign keys protect relations. `ON DELETE CASCADE` removes dependent data when its parent record is deleted. The email and the pair `job_id + student_id` are unique.
 
@@ -136,7 +137,11 @@ server/
   middleware/       JWT authorization checks
   routes/           API routes grouped by resource
   app.js            Express configuration
-  db.js             SQLite tables and demo data
+  schema.js         table definitions and migrations
+  db.js             local SQLite connection and local sample accounts
+  remote-db.js      shared Turso connection
+api/handler.js       Vercel API entry point
+shared/              review filters, statistics and labeled demo content
 tests/
   api.test.js        API and CRUD tests
 public/              static images
@@ -148,11 +153,11 @@ style.css            shared design and responsive rules
 1. A user fills a controlled React form.
 2. `src/api.js` sends JSON to an API endpoint.
 3. Express validates the request and JWT.
-4. A route runs an SQL statement through `node:sqlite`.
-5. SQLite saves or reads the data.
+4. A route runs an SQL statement through the configured database adapter.
+5. Turso in production or SQLite locally saves or reads the data.
 6. Express returns JSON and React updates the visible state.
 
-When the deployed frontend cannot reach the local Express server, `src/api.js` switches to a browser demo mode backed by `localStorage`. This keeps the Vercel demo interactive. The complete Lab 5 workflow uses Express and SQLite when the project is started locally with `pnpm dev`.
+The published frontend sends requests to the API on the same Vercel domain. A failed request shows an error and does not report a successful save. Browser storage holds the current session token and private guest deletion receipts; accounts, jobs and reviews remain in the database.
 
 ## Lab defence checklist
 
